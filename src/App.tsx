@@ -4927,7 +4927,7 @@ _${businessInfo.name}_`;
       amount: Number(expense.amount) || 0,
       description: expense.reason || expense.description || "Delivery staff expense",
       // An Admin edit in Expenses History overrides the Dashboard date; otherwise retain paid-date accounting.
-      date: expense.dashboard_date || expense.payment_date || expense.paid_at || expense.reviewed_at || expense.date
+      date: expense.date || String(expense.recorded_at || expense.created_at || "").slice(0, 10) || expense.dashboard_date
     })), [deliveryExpenseRecords]);
 
   // Salary payments live in the existing staffList settings document. Derive
