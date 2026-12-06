@@ -1,8 +1,13 @@
 /* iOS edge-to-edge shell. Presentation only: no navigation, data, or business logic changes. */
 @media (max-width: 640px) {
-  :root {
+  html:not(.light) {
     color-scheme: dark;
     background: #050608 !important;
+  }
+
+  html.light {
+    color-scheme: light;
+    background: var(--color-layout-bg, #f8fafc) !important;
   }
 
   html,
@@ -12,7 +17,7 @@
     min-height: 100%;
     margin: 0 !important;
     padding: 0 !important;
-    background-color: #050608 !important;
+    background-color: var(--color-layout-bg, #050608) !important;
     overscroll-behavior-x: none;
   }
 
@@ -20,11 +25,7 @@
     min-height: 100vh;
     min-height: 100dvh;
     /* Keep one continuous app backdrop behind the iPhone status bar / Dynamic Island. */
-    background:
-      radial-gradient(ellipse 72% 46% at 8% 0%, rgba(116,130,157,.20), transparent 72%),
-      radial-gradient(ellipse 58% 48% at 100% 35%, rgba(85,96,119,.15), transparent 72%),
-      radial-gradient(ellipse 68% 44% at 42% 100%, rgba(90,98,118,.12), transparent 74%),
-      #050608 !important;
+    background: var(--color-layout-bg, #050608) !important;
     background-attachment: fixed !important;
   }
 
@@ -40,6 +41,24 @@
     min-height: 100vh;
     min-height: 100dvh;
     background: transparent !important;
+  }
+
+  html:not(.light) body {
+    background:
+      radial-gradient(ellipse 72% 46% at 8% 0%, rgba(116,130,157,.20), transparent 72%),
+      radial-gradient(ellipse 58% 48% at 100% 35%, rgba(85,96,119,.15), transparent 72%),
+      radial-gradient(ellipse 68% 44% at 42% 100%, rgba(90,98,118,.12), transparent 74%),
+      #050608 !important;
+    background-attachment: fixed !important;
+  }
+
+  html.light body {
+    background: var(--color-layout-bg, #f8fafc) !important;
+  }
+
+  html.light #top-navbar {
+    background: rgba(248, 250, 252, .94) !important;
+    border-bottom-color: rgba(100,116,139,.18) !important;
   }
 
   /* Pages using the shared app header: let it extend behind the status bar,
@@ -101,6 +120,11 @@
     box-shadow: none !important;
   }
 
+  html.light #dashboard-sticky-mobile-header,
+  html.light #ledger-sticky-mobile-header {
+    color: var(--color-text-main, #0f172a) !important;
+  }
+
   /* The page content starts directly under its own safe-area-aware header. */
   #scrollable-content-area {
     padding-top: 0 !important;
@@ -116,7 +140,8 @@
   }
 }
 
-/* Keep the browser/PWA canvas aligned with the app's dark edge-to-edge surface. */
+/* Keep the browser/PWA canvas aligned with the selected app theme. */
 @media (display-mode: standalone) and (max-width: 640px) {
-  html, body { background-color: #050608 !important; }
+  html:not(.light), html:not(.light) body { background-color: #050608 !important; }
+  html.light, html.light body { background-color: var(--color-layout-bg, #f8fafc) !important; }
 }
