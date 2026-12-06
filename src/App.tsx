@@ -4445,7 +4445,7 @@ _${businessInfo.name}_`;
       description: expense.reason || expense.description || "Delivery staff expense",
       // Staff expense is accounted on its original submission date, even when Admin pays it later.
       // Payment timestamps remain audit-only and must never move the expense into another month.
-      date: expense.dashboard_date || expense.date || String(expense.recorded_at || expense.created_at || "").slice(0, 10)
+      date: expense.date || String(expense.recorded_at || expense.created_at || "").slice(0, 10) || expense.dashboard_date
     })), [deliveryExpenseRecords]);
 
   const dashboardMetrics = useMemo(() => {
