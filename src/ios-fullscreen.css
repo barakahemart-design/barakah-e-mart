@@ -1,111 +1,121 @@
-/* iOS edge-to-edge shell. Presentation only: no navigation, data, or business logic changes. */
-@media (max-width: 640px) {
-  html:not(.light) {
-    color-scheme: dark;
-    background: #050608 !important;
-  }
+/* iPhone edge-to-edge layout shared by every workspace page. */
+@media (max-width: 767px) {
+  :root { color-scheme: dark; background: #070b13; }
 
-  html.light {
-    color-scheme: light;
-    background: var(--color-layout-bg, #f8fafc) !important;
-  }
-
-  html,
-  body {
+  html, body {
     width: 100%;
     min-width: 0;
     min-height: 100%;
     margin: 0 !important;
     padding: 0 !important;
-    background-color: var(--color-layout-bg, #050608) !important;
+    background: #070b13 !important;
     overscroll-behavior-x: none;
   }
 
-  body {
+  body, #root, #viewport-workspace {
     min-height: 100vh;
     min-height: 100dvh;
-    /* Keep one continuous app backdrop behind the iPhone status bar / Dynamic Island. */
-    background: var(--color-layout-bg, #050608) !important;
-    background-attachment: fixed !important;
+    background: #070b13 !important;
   }
 
-  #root {
-    width: 100%;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: 0 !important;
-    background: transparent !important;
-  }
+  #root { width: 100%; padding: 0 !important; }
 
   #viewport-workspace {
-    min-height: 100vh;
-    min-height: 100dvh;
-    background: transparent !important;
+    padding-top: 0 !important;
+    background: #070b13 !important;
   }
 
-  html:not(.light) body {
-    background:
-      radial-gradient(ellipse 72% 46% at 8% 0%, rgba(116,130,157,.20), transparent 72%),
-      radial-gradient(ellipse 58% 48% at 100% 35%, rgba(85,96,119,.15), transparent 72%),
-      radial-gradient(ellipse 68% 44% at 42% 100%, rgba(90,98,118,.12), transparent 74%),
-      #050608 !important;
-    background-attachment: fixed !important;
-  }
-
-  html.light body {
-    background: var(--color-layout-bg, #f8fafc) !important;
-  }
-
-  html.light #top-navbar {
-    background: rgba(248, 250, 252, .94) !important;
-    border-bottom-color: rgba(100,116,139,.18) !important;
-  }
-
-  /* Pages using the shared app header: let it extend behind the status bar,
-     then place its title safely below the Dynamic Island. */
+  /* Regular pages: the shared title bar begins at the top edge and reserves
+     the iOS status-bar / Dynamic Island safe area inside the same background. */
   #top-navbar {
+    position: sticky !important;
     top: 0 !important;
-    margin-top: 0 !important;
-    padding-top: calc(11px + env(safe-area-inset-top, 0px)) !important;
-    padding-bottom: 11px !important;
-    min-height: calc(52px + env(safe-area-inset-top, 0px)) !important;
+    z-index: 120 !important;
     box-sizing: border-box !important;
-    background: rgba(5, 6, 8, .90) !important;
+    width: 100% !important;
+    min-height: calc(42px + env(safe-area-inset-top, 0px)) !important;
+    margin: 0 !important;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px !important;
+    justify-content: center !important;
+    background: #070b13 !important;
     background-image: none !important;
-    border-top: 0 !important;
+    border: 0 !important;
     border-bottom: 1px solid rgba(255,255,255,.08) !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     animation: none !important;
   }
 
-  /* Dashboard and Ledger replace the shared header with their own sticky title.
-     Apply exactly the same safe-area treatment without a glowing strip or shadow. */
+  #top-navbar #active-tab-title-display,
+  #top-navbar #active-tab-title-display > div {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    align-items: center !important;
+    margin: 0 !important;
+    text-align: center !important;
+  }
+
+  #top-navbar #active-tab-title-display h1 {
+    margin: 0 !important;
+    text-align: center !important;
+  }
+
+  /* Dashboard and Ledger have dedicated title bars; use the same safe-area
+     layout, remove their previous blurred strip, pulse and glow effects. */
+  #viewport-workspace:has(#dashboard-sticky-mobile-header) > #top-navbar,
+  #root:has(#ledger-sticky-mobile-header) #top-navbar {
+    display: none !important;
+  }
+
+  #scrollable-content-area {
+    background: transparent !important;
+  }
+
+  #scrollable-content-area:has(#dashboard-sticky-mobile-header),
+  #scrollable-content-area:has(#ledger-sticky-mobile-header) {
+    padding-top: 0 !important;
+    scroll-padding-top: 0 !important;
+    background: transparent !important;
+  }
+
   #dashboard-sticky-mobile-header,
   #ledger-sticky-mobile-header {
+    position: sticky !important;
     top: 0 !important;
+    z-index: 120 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    width: calc(100% + 24px) !important;
     min-height: calc(42px + env(safe-area-inset-top, 0px)) !important;
-    padding-top: calc(8px + env(safe-area-inset-top, 0px)) !important;
-    padding-right: 12px !important;
-    padding-bottom: 8px !important;
-    padding-left: 12px !important;
+    margin: 0 -12px 12px !important;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px !important;
     box-sizing: border-box !important;
-    background: transparent !important;
+    color: #fff !important;
+    background: #070b13 !important;
     background-image: none !important;
     border: 0 !important;
+    border-bottom: 1px solid rgba(255,255,255,.08) !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
+    animation: none !important;
+    font-size: 18px !important;
+    line-height: 23px !important;
+    font-weight: 800 !important;
+    letter-spacing: .02em !important;
+    text-align: center !important;
   }
 
   #dashboard-sticky-mobile-header .dashboard-sticky-live-dot,
   #ledger-sticky-mobile-header .dashboard-sticky-live-dot {
-    flex: 0 0 8px !important;
-    width: 8px !important;
-    height: 8px !important;
-    background: #22d3ee !important;
+    display: none !important;
     box-shadow: none !important;
     animation: none !important;
   }
@@ -120,28 +130,18 @@
     box-shadow: none !important;
   }
 
-  html.light #dashboard-sticky-mobile-header,
-  html.light #ledger-sticky-mobile-header {
-    color: var(--color-text-main, #0f172a) !important;
-  }
-
-  /* The page content starts directly under its own safe-area-aware header. */
-  #scrollable-content-area {
-    padding-top: 0 !important;
-    scroll-padding-top: 0 !important;
-    background: transparent !important;
-  }
-
-  /* Keep the bottom bar flush to the screen while reserving the home-indicator area. */
+  /* Keep the bottom navigation above the iPhone home indicator. */
   #mobile-bottom-navbar {
+    position: fixed !important;
     bottom: 0 !important;
+    box-sizing: border-box !important;
+    height: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
     padding-bottom: env(safe-area-inset-bottom, 0px) !important;
-    height: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
 
-/* Keep the browser/PWA canvas aligned with the selected app theme. */
-@media (display-mode: standalone) and (max-width: 640px) {
-  html:not(.light), html:not(.light) body { background-color: #050608 !important; }
-  html.light, html.light body { background-color: var(--color-layout-bg, #f8fafc) !important; }
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  #top-navbar, #dashboard-sticky-mobile-header, #ledger-sticky-mobile-header {
+    animation: none !important;
+  }
 }
