@@ -1,0 +1,122 @@
+/* iOS edge-to-edge shell. Presentation only: no navigation, data, or business logic changes. */
+@media (max-width: 640px) {
+  :root {
+    color-scheme: dark;
+    background: #050608 !important;
+  }
+
+  html,
+  body {
+    width: 100%;
+    min-width: 0;
+    min-height: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: #050608 !important;
+    overscroll-behavior-x: none;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    /* Keep one continuous app backdrop behind the iPhone status bar / Dynamic Island. */
+    background:
+      radial-gradient(ellipse 72% 46% at 8% 0%, rgba(116,130,157,.20), transparent 72%),
+      radial-gradient(ellipse 58% 48% at 100% 35%, rgba(85,96,119,.15), transparent 72%),
+      radial-gradient(ellipse 68% 44% at 42% 100%, rgba(90,98,118,.12), transparent 74%),
+      #050608 !important;
+    background-attachment: fixed !important;
+  }
+
+  #root {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  #viewport-workspace {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: transparent !important;
+  }
+
+  /* Pages using the shared app header: let it extend behind the status bar,
+     then place its title safely below the Dynamic Island. */
+  #top-navbar {
+    top: 0 !important;
+    margin-top: 0 !important;
+    padding-top: calc(11px + env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: 11px !important;
+    min-height: calc(52px + env(safe-area-inset-top, 0px)) !important;
+    box-sizing: border-box !important;
+    background: rgba(5, 6, 8, .90) !important;
+    background-image: none !important;
+    border-top: 0 !important;
+    border-bottom: 1px solid rgba(255,255,255,.08) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    animation: none !important;
+  }
+
+  /* Dashboard and Ledger replace the shared header with their own sticky title.
+     Apply exactly the same safe-area treatment without a glowing strip or shadow. */
+  #dashboard-sticky-mobile-header,
+  #ledger-sticky-mobile-header {
+    top: 0 !important;
+    min-height: calc(42px + env(safe-area-inset-top, 0px)) !important;
+    padding-top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+    padding-right: 12px !important;
+    padding-bottom: 8px !important;
+    padding-left: 12px !important;
+    box-sizing: border-box !important;
+    background: transparent !important;
+    background-image: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  #dashboard-sticky-mobile-header .dashboard-sticky-live-dot,
+  #ledger-sticky-mobile-header .dashboard-sticky-live-dot {
+    flex: 0 0 8px !important;
+    width: 8px !important;
+    height: 8px !important;
+    background: #22d3ee !important;
+    box-shadow: none !important;
+    animation: none !important;
+  }
+
+  #dashboard-sticky-mobile-header .dashboard-sticky-live-dot::before,
+  #dashboard-sticky-mobile-header .dashboard-sticky-live-dot::after,
+  #ledger-sticky-mobile-header .dashboard-sticky-live-dot::before,
+  #ledger-sticky-mobile-header .dashboard-sticky-live-dot::after {
+    content: none !important;
+    display: none !important;
+    animation: none !important;
+    box-shadow: none !important;
+  }
+
+  /* The page content starts directly under its own safe-area-aware header. */
+  #scrollable-content-area {
+    padding-top: 0 !important;
+    scroll-padding-top: 0 !important;
+    background: transparent !important;
+  }
+
+  /* Keep the bottom bar flush to the screen while reserving the home-indicator area. */
+  #mobile-bottom-navbar {
+    bottom: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    height: calc(62px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Keep the browser/PWA canvas aligned with the app's dark edge-to-edge surface. */
+@media (display-mode: standalone) and (max-width: 640px) {
+  html, body { background-color: #050608 !important; }
+}
