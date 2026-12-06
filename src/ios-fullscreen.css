@@ -1,6 +1,7 @@
 /* iPhone edge-to-edge layout shared by every workspace page. */
 @media (max-width: 767px) {
-  :root { color-scheme: dark; background: #070b13; }
+  html:not(.light) { color-scheme: dark; background: #070b13; }
+  html.light { color-scheme: light; background: var(--color-layout-bg, #f1f5f9); }
 
   html, body {
     width: 100%;
@@ -8,21 +9,21 @@
     min-height: 100%;
     margin: 0 !important;
     padding: 0 !important;
-    background: #070b13 !important;
+    background: var(--color-layout-bg, #070b13) !important;
     overscroll-behavior-x: none;
   }
 
   body, #root, #viewport-workspace {
     min-height: 100vh;
     min-height: 100dvh;
-    background: #070b13 !important;
+    background: var(--color-workspace-bg, #070b13) !important;
   }
 
   #root { width: 100%; padding: 0 !important; }
 
   #viewport-workspace {
     padding-top: 0 !important;
-    background: #070b13 !important;
+    background: var(--color-workspace-bg, #070b13) !important;
   }
 
   /* Regular pages: the shared title bar begins at the top edge and reserves
@@ -37,7 +38,7 @@
     margin: 0 !important;
     padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px !important;
     justify-content: center !important;
-    background: #070b13 !important;
+    background: var(--color-workspace-bg, #070b13) !important;
     background-image: none !important;
     border: 0 !important;
     border-bottom: 1px solid rgba(255,255,255,.08) !important;
@@ -58,6 +59,8 @@
     margin: 0 !important;
     text-align: center !important;
   }
+
+  html.light #top-navbar { background: var(--color-layout-bg, #f1f5f9) !important; border-bottom-color: rgba(15,23,42,.10) !important; }
 
   #top-navbar #active-tab-title-display h1 {
     margin: 0 !important;
@@ -112,6 +115,9 @@
     letter-spacing: .02em !important;
     text-align: center !important;
   }
+
+  html.light #dashboard-sticky-mobile-header,
+  html.light #ledger-sticky-mobile-header { color: var(--color-text-main, #0f172a) !important; background: var(--color-layout-bg, #f1f5f9) !important; border-bottom-color: rgba(15,23,42,.10) !important; }
 
   #dashboard-sticky-mobile-header .dashboard-sticky-live-dot,
   #ledger-sticky-mobile-header .dashboard-sticky-live-dot {
