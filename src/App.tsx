@@ -6675,6 +6675,49 @@ _${businessInfo.name}_`;
 
               {dueSection === "product-due" ? (
                 <>
+              {/* Supplier-wise outstanding total: previous unpaid purchases and new credit purchases are combined. */}
+              {(() => {
+                const supplierBalances = new Map<string, { name: string; due: number; invoices: number }>();
+                purchases.forEach(purchase => {
+                  const due = Math.max(0, Number(purchase.dueAmount ?? (Number(purchase.totalAmount || 0) - Number(purchase.cashPaid || 0))));
+                  if (due <= 0.000001) return;
+                  const key = purchase.supplierId || "walk-in-supplier";
+                  const current = supplierBalances.get(key) || { name: purchase.supplierName || "Walk-in Supplier", due: 0, invoices: 0 };
+                  current.name = purchase.supplierName || current.name;
+                  current.due += due;
+                  current.invoices += 1;
+                  supplierBalances.set(key, current);
+                });
+                const rows = Array.from(supplierBalances.entries()).sort((a, b) => b[1].due - a[1].due);
+                const totalSupplierDue = rows.reduce((sum, [, value]) => sum + value.due, 0);
+                return (
+                  <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4 backdrop-blur-2xl" id="supplier-due-account-summary">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-bold text-white">Supplier Due Management</h3>
+                        <p className="mt-1 text-[10px] text-slate-400">Each supplier's previous unpaid balance is combined with new credit purchases.</p>
+                      </div>
+                      <div className="text-right">
+                        <span className="block text-[9px] uppercase tracking-wider text-slate-400">Total Outstanding</span>
+                        <strong className="font-mono text-lg text-amber-300">{businessInfo.currencySymbol} {totalSupplierDue.toLocaleString()}</strong>
+                      </div>
+                    </div>
+                    {rows.length > 0 ? (
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                        {rows.map(([id, value]) => (
+                          <div key={id} className="rounded-xl border border-white/10 bg-black/20 p-3">
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="truncate text-xs font-bold text-white">{value.name}</span>
+                              <span className="shrink-0 text-[9px] text-white/40">{value.invoices} purchase{value.invoices === 1 ? "" : "s"}</span>
+                            </div>
+                            <strong className="mt-2 block font-mono text-sm text-amber-300">{businessInfo.currencySymbol} {value.due.toLocaleString()}</strong>
+                          </div>
+                        ))}
+                      </div>
+                    ) : <p className="rounded-xl border border-dashed border-white/10 p-4 text-center text-xs text-slate-500">No outstanding supplier dues.</p>}
+                  </div>
+                );
+              })()}
               {/* 2. DATE HORIZON FILTERS */}
               <div className="bg-[#0b0f19] border border-slate-800/80 p-3 rounded-2xl flex flex-col md:flex-row items-center gap-4 justify-between" id="duelist-period-menu-container">
                 <div className="flex flex-col gap-1 w-full md:w-auto">
