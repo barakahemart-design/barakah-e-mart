@@ -7912,48 +7912,41 @@ _${businessInfo.name}_`;
                 {expenseSection === "home" ? (
                   <div className="space-y-5 sm:space-y-6">
                     <header className="rounded-[26px] border border-white/10 bg-[#0d1119] p-3 sm:p-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.045] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-300 backdrop-blur-xl">
-                            <span className="h-1.5 w-1.5 rounded-full bg-white" /> Finance workspace
-                          </div>
-                          <h2 className="text-2xl font-black tracking-tight text-white sm:text-3xl">Expenses</h2>
-                          <p className="mt-0.5 text-[10px] leading-4 text-slate-400 sm:text-xs">A clear view of business spending, expense records and categories.</p>
+                      <h2 className="text-xl font-black tracking-tight text-white sm:text-2xl">Expenses</h2>
+                      <section className="mt-3 rounded-2xl border border-white/[0.10] bg-[#101116] p-3 sm:p-4" aria-label="Year-round and monthly expense summary">
+                        <div className="mb-3 flex items-center justify-between gap-2">
+                          <h3 className="text-[11px] font-extrabold tracking-tight text-white sm:text-sm">Year-round and Monthly Expense Summary</h3>
+                          <span className="text-[9px] font-semibold text-slate-400">{expenseOverviewYear}</span>
                         </div>
-                        <div className="flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-2.5 py-2 backdrop-blur-xl">
-                          <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                          <div>
-                            <p className="text-[8px] font-bold uppercase tracking-wider text-slate-500">Current month</p>
-                            <p className="mt-0.5 text-[10px] font-bold text-white">{format(new Date(), "MMMM yyyy")}</p>
-                          </div>
+                        <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
+                          {monthlyExpenseTotals.map(item => (
+                            <button
+                              key={item.monthIndex}
+                              type="button"
+                              onClick={() => {
+                                const monthNumber = String(item.monthIndex + 1).padStart(2, "0");
+                                const startDate = `${expenseOverviewYear}-${monthNumber}-01T00:00`;
+                                const endDay = String(new Date(expenseOverviewYear, item.monthIndex + 1, 0).getDate()).padStart(2, "0");
+                                const endDate = `${expenseOverviewYear}-${monthNumber}-${endDay}T23:59`;
+                                setExpenseCustomStart(startDate);
+                                setExpenseCustomEnd(endDate);
+                                localStorage.setItem(getDbKey("barakah_expense_custom_start"), startDate);
+                                localStorage.setItem(getDbKey("barakah_expense_custom_end"), endDate);
+                                setExpenseDateFilter("custom");
+                                setExpenseSection("history");
+                              }}
+                              aria-label={`View ${item.monthName} ${expenseOverviewYear} expenses: ${money(item.total)}`}
+                              className="flex h-[44px] min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-lg border border-white/10 bg-white/[0.045] px-0.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.10)] backdrop-blur-xl transition-all duration-200 hover:border-white/25 hover:bg-white/[0.09]"
+                            >
+                              <span className="w-full truncate rounded-md border border-white/[0.08] bg-white/[0.045] px-0.5 py-0.5 text-[8px] font-bold leading-3 text-slate-100 backdrop-blur-xl sm:text-[10px]">{item.monthName}</span>
+                              <span className="w-full truncate text-[7px] font-extrabold leading-3 tabular-nums text-white/90 sm:text-[9px]">{money(item.total)}</span>
+                            </button>
+                          ))}
                         </div>
-                      </div>
-                      <div className="mt-3 grid grid-cols-6 gap-1.5 sm:gap-2" aria-label="Monthly expense overview">
-                        {monthlyExpenseTotals.map(item => (
-                          <button
-                            key={item.monthIndex}
-                            type="button"
-                            onClick={() => {
-                              const monthNumber = String(item.monthIndex + 1).padStart(2, "0");
-                              const startDate = `${expenseOverviewYear}-${monthNumber}-01T00:00`;
-                              const endDay = String(new Date(expenseOverviewYear, item.monthIndex + 1, 0).getDate()).padStart(2, "0");
-                              const endDate = `${expenseOverviewYear}-${monthNumber}-${endDay}T23:59`;
-                              setExpenseCustomStart(startDate);
-                              setExpenseCustomEnd(endDate);
-                              localStorage.setItem(getDbKey("barakah_expense_custom_start"), startDate);
-                              localStorage.setItem(getDbKey("barakah_expense_custom_end"), endDate);
-                              setExpenseDateFilter("custom");
-                              setExpenseSection("history");
-                            }}
-                            aria-label={`View ${item.monthName} ${expenseOverviewYear} expenses: ${money(item.total)}`}
-                            className={`flex h-[42px] min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-lg border px-0.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.10)] backdrop-blur-xl transition-all duration-200 ${item.monthIndex === new Date().getMonth() ? "border-white/35 bg-white/[0.13]" : "border-white/10 bg-white/[0.045] hover:border-white/25 hover:bg-white/[0.09]"}`}
-                          >
-                            <span className="w-full truncate text-[8px] font-bold leading-3 text-slate-200 sm:text-[10px]">{item.monthName}</span>
-                            <span className="w-full truncate text-[7px] font-extrabold leading-3 tabular-nums text-white/90 sm:text-[9px]">{money(item.total)}</span>
-                          </button>
-                        ))}
-                      </div>
-                      <div className="mt-1.5 text-right text-[8px] font-semibold text-slate-500 sm:text-[9px]">Year total · {money(yearExpensesTotal)}</div>
+                        <div className="mt-2 flex items-center justify-between border-t border-white/[0.07] pt-2 text-[9px] text-slate-400">
+                          <span>Year total</span><strong className="font-bold tabular-nums text-white">{money(yearExpensesTotal)}</strong>
+                        </div>
+                      </section>
                     </header>
 
                     <section aria-label="Expense actions" className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
@@ -7980,6 +7973,78 @@ _${businessInfo.name}_`;
                           </button>
                         );
                       })}
+                    </section>
+
+                    <section className="relative overflow-hidden rounded-2xl border border-white/[0.10] bg-[#101116] p-3 sm:rounded-[26px] sm:p-5" aria-label="This month expenses breakdown">
+                      <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.07] text-white/90"><BarChart3 className="h-4 w-4" /></span>
+                          <div className="min-w-0">
+                            <h3 className="text-xs font-black tracking-tight text-white sm:text-base">Expenses Breakdown</h3>
+                            <p className="mt-0.5 hidden text-[10px] text-slate-400 sm:block">A clear view of where your money went this month</p>
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-[8px] font-bold uppercase tracking-wider text-white/55 sm:rounded-full sm:border sm:border-white/[0.10] sm:bg-white/[0.045] sm:px-3 sm:py-1.5 sm:text-[9px]">{format(new Date(), "MMMM yyyy")}</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                        <div className="min-w-0">
+                          <p className="text-[8px] font-bold uppercase leading-tight tracking-wide text-slate-500 sm:text-[9px]">Total Expenses</p>
+                          <p className="mt-1 break-words text-sm font-black tracking-tight text-white sm:mt-2 sm:text-xl">{money(monthTotal)}</p>
+                          <p className="mt-0.5 hidden text-[10px] text-slate-500 sm:block">Spent this month</p>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[8px] font-bold uppercase leading-tight tracking-wide text-slate-500 sm:text-[9px]">Expense Entries</p>
+                          <p className="mt-1 text-sm font-black tracking-tight text-white sm:mt-2 sm:text-xl">{monthExpenses.length.toLocaleString()}</p>
+                          <p className="mt-0.5 hidden text-[10px] text-slate-500 sm:block">Recorded this month</p>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[8px] font-bold uppercase leading-tight tracking-wide text-slate-500 sm:text-[9px]">Top Category</p>
+                          <p className="mt-1 truncate text-xs font-black tracking-tight text-white sm:mt-2 sm:text-lg">{categoryTotals[0]?.category || "—"}</p>
+                          <p className="mt-0.5 text-[9px] text-slate-500 sm:text-[10px]">{categoryTotals[0] ? money(categoryTotals[0].total) : "No expenses yet"}</p>
+                        </div>
+                      </div>
+                      <div className="mt-4 grid grid-cols-1 gap-4 border-t border-white/[0.08] pt-3 sm:mt-5 sm:grid-cols-[0.85fr_1.5fr] sm:gap-6 sm:pt-4">
+                        <div className="min-w-0">
+                          <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-slate-500 sm:text-[9px]">Highest Monthly Spend</p>
+                          {categoryTotals.length > 0 ? (
+                            <>
+                              <h4 className="mt-1 text-sm font-black tracking-tight text-white sm:mt-2 sm:text-xl">{categoryTotals[0].category}</h4>
+                              <p className="mt-1 text-base font-black tracking-tight text-white sm:mt-2 sm:text-xl">{money(categoryTotals[0].total)}</p>
+                              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+                                <div className="h-full rounded-full bg-gradient-to-r from-white/45 to-white/90" style={{ width: `${Math.min(100, (categoryTotals[0].total / Math.max(1, monthTotal)) * 100)}%` }} />
+                              </div>
+                              <p className="mt-1 text-[9px] text-slate-400">{Math.round((categoryTotals[0].total / Math.max(1, monthTotal)) * 100)}% of this month's expenses</p>
+                            </>
+                          ) : <p className="mt-2 text-xs font-semibold text-slate-300">No spending recorded yet</p>}
+                        </div>
+                        <div className="min-w-0 sm:border-l sm:border-white/[0.08] sm:pl-5">
+                          <div className="mb-3 flex items-center justify-between gap-2">
+                            <div>
+                              <h4 className="text-[10px] font-extrabold text-white sm:text-sm">Category-wise Spending</h4>
+                              <p className="mt-1 text-[9px] text-slate-500 sm:text-[10px]">Monthly expense distribution</p>
+                            </div>
+                            <span className="text-[9px] font-semibold text-slate-500">{categoryTotals.length} {categoryTotals.length === 1 ? "category" : "categories"}</span>
+                          </div>
+                          {categoryTotals.length > 0 ? (
+                            <div className="space-y-3">
+                              {categoryTotals.map((item, index) => {
+                                const share = Math.round((item.total / Math.max(1, monthTotal)) * 100);
+                                return (
+                                  <div key={item.category} className="space-y-1.5">
+                                    <div className="flex items-center justify-between gap-3 text-[10px] sm:text-xs">
+                                      <span className="min-w-0 truncate font-semibold text-slate-200">{item.category}</span>
+                                      <span className="shrink-0 font-bold tabular-nums text-white">{money(item.total)} <span className="ml-1 text-slate-500">{share}%</span></span>
+                                    </div>
+                                    <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07] sm:h-2">
+                                      <div className="h-full rounded-full bg-gradient-to-r from-white/35 via-white/65 to-white/90 transition-all duration-500" style={{ width: `${Math.max(2, (item.total / Math.max(1, maxCategoryTotal)) * 100)}%`, opacity: Math.max(0.48, 1 - index * 0.09) }} />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : <p className="py-4 text-center text-[10px] text-slate-400">Add an expense to see the monthly breakdown.</p>}
+                        </div>
+                      </div>
                     </section>
 
 
