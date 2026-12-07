@@ -7731,295 +7731,300 @@ _${businessInfo.name}_`;
             const money = (amount: number) => `${businessInfo.currencySymbol || "৳"} ${(Number(amount) || 0).toLocaleString()}`;
 
             const renderExpenseDateFilters = () => (
-                <div className="space-y-2">
-                  <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Date &amp; Time Filter</div>
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2" id="expense-date-presets">
-                    {[
-                      { id: "today", label: "Today" },
-                      { id: "yesterday", label: "Yesterday" },
-                      { id: "weekly", label: "7 Days" },
-                      { id: "monthly", label: "This Month" },
-                      { id: "yearly", label: "This Year" },
-                      { id: "custom", label: "Custom Date / Range" }
-                    ].map(preset => (
-                      <button key={preset.id} type="button" onClick={() => setExpenseDateFilter(preset.id as any)}
-                        className={`px-3 py-2 rounded-xl border text-[10px] sm:text-xs font-bold transition-all ${expenseDateFilter === preset.id ? "bg-white/[0.14] border-white/[0.28] text-white shadow-sm" : "bg-white/[0.035] border-white/[0.09] text-slate-400 hover:text-white hover:border-white/[0.20]"}`}>
-                        {preset.label}
-                      </button>
-                    ))}
-                  </div>
-                  {expenseDateFilter === "custom" && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-white/[0.10] bg-white/[0.045] p-3" id="expense-custom-date-range">
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">From Date</label>
-                        <input type="date" value={expenseCustomStart} max={expenseCustomEnd || undefined} onChange={e => updateExpenseCustomStart(e.target.value)} className="w-full px-3 py-2.5 bg-black/25 border border-slate-700 rounded-lg text-xs text-white outline-none focus:border-white/40" />
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">To Date</label>
-                        <input type="date" value={expenseCustomEnd} min={expenseCustomStart || undefined} onChange={e => updateExpenseCustomEnd(e.target.value)} className="w-full px-3 py-2.5 bg-black/25 border border-slate-700 rounded-lg text-xs text-white outline-none focus:border-white/40" />
-                      </div>
-                      <p className="sm:col-span-2 text-[10px] text-slate-500">Select the same start and end date to view expenses for one specific day.</p>
-                      {expenseCustomStart && expenseCustomEnd && expenseCustomStart > expenseCustomEnd && <p className="sm:col-span-2 text-[10px] text-white">Start date/time cannot be later than end date/time.</p>}
-                    </div>
-                  )}
+              <div className="rounded-2xl border border-white/10 bg-[#10141c] p-3 sm:p-4 space-y-3">
+                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                  <Calendar className="h-4 w-4 text-slate-300" /> Date &amp; time filter
                 </div>
-              );
+                <div className="flex flex-wrap gap-2" id="expense-date-presets">
+                  {[
+                    { id: "today", label: "Today" },
+                    { id: "yesterday", label: "Yesterday" },
+                    { id: "weekly", label: "Last 7 days" },
+                    { id: "monthly", label: "This month" },
+                    { id: "yearly", label: "This year" },
+                    { id: "custom", label: "Custom range" }
+                  ].map(preset => (
+                    <button key={preset.id} type="button" onClick={() => setExpenseDateFilter(preset.id as any)}
+                      className={expenseDateFilter === preset.id
+                        ? "rounded-xl border border-white bg-white px-3.5 py-2.5 text-[11px] font-bold text-[#080b11] shadow-sm"
+                        : "rounded-xl border border-white/10 bg-white/[0.035] px-3.5 py-2.5 text-[11px] font-semibold text-slate-300 transition-colors hover:border-white/25 hover:bg-white/[0.07] hover:text-white"}>
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+                {expenseDateFilter === "custom" && (
+                  <div className="grid grid-cols-1 gap-3 rounded-xl border border-white/10 bg-black/20 p-3 sm:grid-cols-2" id="expense-custom-date-range">
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">From date</label>
+                      <input type="date" value={expenseCustomStart} max={expenseCustomEnd || undefined} onChange={e => updateExpenseCustomStart(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#090c12] px-3 py-3 text-sm text-white outline-none focus:border-white/40" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">To date</label>
+                      <input type="date" value={expenseCustomEnd} min={expenseCustomStart || undefined} onChange={e => updateExpenseCustomEnd(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#090c12] px-3 py-3 text-sm text-white outline-none focus:border-white/40" />
+                    </div>
+                    <p className="text-[10px] text-slate-500 sm:col-span-2">Choose the same date for a single-day report.</p>
+                    {expenseCustomStart && expenseCustomEnd && expenseCustomStart > expenseCustomEnd && <p className="text-[10px] text-rose-300 sm:col-span-2">Start date cannot be later than end date.</p>}
+                  </div>
+                )}
+              </div>
+            );
 
-              return (
-              <div className={`relative isolate overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#040508] shadow-[0_24px_80px_rgba(0,0,0,0.42)] animate-fade-in ${expenseSection === "home" ? "h-full max-h-full w-full min-h-0 flex flex-col p-2 sm:h-auto sm:min-h-0 sm:space-y-5 sm:p-5 lg:p-6" : "space-y-5 p-3 sm:p-5 lg:p-6"}`} id="view-expenses-outer-container">
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-80" style={{ backgroundImage: "radial-gradient(ellipse at 12% 5%, rgba(255,255,255,0.035), transparent 42%), radial-gradient(ellipse at 90% 90%, rgba(255,255,255,0.025), transparent 40%)" }} />
-                <div className={`relative z-10 ${expenseSection === "home" ? "h-full min-h-0 flex flex-col sm:h-auto sm:space-y-5" : "space-y-5"}`}>
+            const expensePageTitle = expenseSection === "add" ? "Add expenses" : expenseSection === "history" ? "Expenses history" : "Expense categories";
+            const expensePageDescription = expenseSection === "add"
+              ? "Record a business expense and keep your accounts up to date."
+              : expenseSection === "history"
+                ? "Review, filter and manage your saved expense records."
+                : "Keep spending organized with clear, reusable categories.";
+
+            return (
+              <div className="animate-fade-in w-full min-w-0 space-y-4 sm:space-y-6" id="view-expenses-outer-container">
                 {expenseSection === "home" ? (
-                  <section
-                    className="relative isolate flex h-full min-h-0 flex-col overflow-hidden rounded-[26px] border border-white/[0.10] bg-[#080a0f] shadow-[0_24px_70px_rgba(0,0,0,0.42)] sm:h-auto sm:min-h-[calc(100svh-210px)] sm:rounded-[30px]"
-                    aria-label="Expenses management overview"
-                  >
-                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_10%_0%,rgba(255,255,255,0.075),transparent_42%),radial-gradient(ellipse_at_100%_100%,rgba(255,255,255,0.035),transparent_38%)]" />
-                    <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-white/[0.045] blur-3xl" />
-                    <div className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 p-3 sm:gap-6 sm:p-7 lg:gap-7 lg:p-9">
-                      <header className="flex shrink-0 items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.045] px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.2em] text-white/65 sm:mb-3 sm:px-3 sm:py-1.5 sm:text-[9px]">
-                            <span className="h-1.5 w-1.5 rounded-full bg-white/80 shadow-[0_0_10px_rgba(255,255,255,0.55)]" />
-                            Finance workspace
-                          </div>
-                          <h2 className="text-xl font-black tracking-[-0.04em] text-white sm:text-3xl lg:text-4xl">Expenses</h2>
-                          <p className="mt-1 text-[10px] leading-4 text-slate-400 sm:mt-2 sm:text-sm">Manage spending, records and categories in one place.</p>
-                        </div>
-                        <div className="hidden shrink-0 items-center gap-2 rounded-2xl border border-white/[0.10] bg-white/[0.045] px-4 py-3 text-right shadow-inner shadow-white/[0.025] backdrop-blur-xl sm:flex">
-                          <Calendar className="h-4 w-4 text-white/65" />
-                          <div>
-                            <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-slate-500">Current period</p>
-                            <p className="mt-0.5 text-xs font-bold text-white">{format(new Date(), "MMMM yyyy")}</p>
-                          </div>
-                        </div>
-                      </header>
-
-                      <div className="grid shrink-0 grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:gap-5">
-                        {[
-                          { id: "add", label: "Add Expenses", description: "Record a new business expense", detail: "Create expense", Icon: PlusCircle, number: "01" },
-                          { id: "history", label: "Expenses History", description: "Find and manage saved records", detail: "View history", Icon: History, number: "02" },
-                          { id: "categories", label: "Add Category", description: "Organize your spending types", detail: "Manage categories", Icon: Tag, number: "03" }
-                        ].map(item => {
-                          const Icon = item.Icon;
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              onClick={() => setExpenseSection(item.id as any)}
-                              className="group relative flex min-h-[76px] items-center gap-3 overflow-hidden rounded-2xl border border-white/[0.12] bg-gradient-to-br from-[#1b202b] via-[#121722] to-[#0b0e15] px-3.5 py-3 text-left shadow-[0_12px_28px_rgba(0,0,0,0.30)] transition-all duration-200 hover:-translate-y-0.5 hover:border-white/[0.24] hover:shadow-[0_16px_34px_rgba(0,0,0,0.42)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:min-h-[176px] sm:flex-col sm:items-start sm:justify-between sm:rounded-[22px] sm:p-5 lg:min-h-[190px] lg:p-6"
-                            >
-                              <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/[0.055] blur-3xl transition-opacity group-hover:bg-white/[0.09]" />
-                              <div className="relative flex w-full shrink-0 items-center justify-between sm:items-start">
-                                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.14] bg-white/[0.09] text-white shadow-inner shadow-white/[0.05] sm:h-12 sm:w-12 sm:rounded-2xl">
-                                  <Icon className="h-5 w-5 sm:h-5 sm:w-5" />
-                                </span>
-                                <span className="flex items-center gap-2 text-[9px] font-bold tracking-[0.16em] text-white/35">
-                                  <span className="hidden sm:inline">{item.number}</span>
-                                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.045] text-sm text-white/65 transition-all group-hover:translate-x-0.5 group-hover:border-white/30 group-hover:text-white">↗</span>
-                                </span>
-                              </div>
-                              <div className="relative min-w-0 flex-1 sm:mt-5 sm:flex-none">
-                                <h3 className="text-[13px] font-extrabold tracking-tight text-white sm:text-base lg:text-lg">{item.label}</h3>
-                                <p className="mt-1 hidden text-[11px] leading-5 text-slate-400 sm:block">{item.description}</p>
-                                <p className="mt-1 text-[9px] font-semibold text-white/55 sm:hidden">{item.description}</p>
-                              </div>
-                              <div className="relative hidden w-full items-center justify-between border-t border-white/[0.09] pt-3 text-[10px] font-bold text-white/75 sm:flex">
-                                <span>{item.detail}</span><span aria-hidden="true">→</span>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <section
-                        className="relative flex min-h-[210px] min-w-0 flex-1 flex-col overflow-hidden rounded-[22px] border border-white/[0.11] bg-gradient-to-br from-[#151923] via-[#10141d] to-[#0b0e14] p-3.5 shadow-[0_18px_44px_rgba(0,0,0,0.34)] sm:min-h-0 sm:rounded-[26px] sm:p-6 lg:p-7"
-                        aria-label="This month expenses breakdown"
-                      >
-                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_0%_0%,rgba(255,255,255,0.055),transparent_45%)]" />
-                        <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-                          <div className="mb-3 flex shrink-0 items-center justify-between gap-3 sm:mb-5">
-                            <div className="flex min-w-0 items-center gap-3">
-                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/[0.10] bg-white/[0.07] text-white/90 sm:h-11 sm:w-11 sm:rounded-2xl">
-                                <BarChart3 className="h-5 w-5" />
-                              </span>
-                              <div className="min-w-0">
-                                <h3 className="text-sm font-extrabold tracking-tight text-white sm:text-lg">Expenses Breakdown</h3>
-                                <p className="mt-0.5 text-[9px] text-slate-400 sm:text-xs">Your spending overview for this month</p>
-                              </div>
-                            </div>
-                            <span className="shrink-0 rounded-full border border-white/[0.10] bg-white/[0.045] px-2.5 py-1.5 text-[8px] font-bold uppercase tracking-wider text-white/65 sm:px-3 sm:text-[9px]">{format(new Date(), "MMM yyyy")}</span>
-                          </div>
-
-                          <div className="grid shrink-0 grid-cols-3 gap-2 sm:gap-4">
-                            <div className="min-w-0 rounded-xl border border-white/[0.08] bg-black/20 p-2.5 sm:rounded-2xl sm:p-4">
-                              <p className="text-[8px] font-bold uppercase leading-tight tracking-[0.12em] text-slate-500 sm:text-[9px]">Total Expenses</p>
-                              <p className="mt-1.5 break-words text-[15px] font-black tracking-tight text-white sm:mt-2 sm:text-2xl">{money(monthTotal)}</p>
-                              <p className="mt-1 hidden text-[9px] text-slate-500 sm:block">Spent this month</p>
-                            </div>
-                            <div className="min-w-0 rounded-xl border border-white/[0.08] bg-black/20 p-2.5 sm:rounded-2xl sm:p-4">
-                              <p className="text-[8px] font-bold uppercase leading-tight tracking-[0.12em] text-slate-500 sm:text-[9px]">Expense Entries</p>
-                              <p className="mt-1.5 text-[15px] font-black tracking-tight text-white sm:mt-2 sm:text-2xl">{monthExpenses.length.toLocaleString()}</p>
-                              <p className="mt-1 hidden text-[9px] text-slate-500 sm:block">Recorded this month</p>
-                            </div>
-                            <div className="min-w-0 rounded-xl border border-white/[0.08] bg-black/20 p-2.5 sm:rounded-2xl sm:p-4">
-                              <p className="text-[8px] font-bold uppercase leading-tight tracking-[0.12em] text-slate-500 sm:text-[9px]">Top Category</p>
-                              <p className="mt-1.5 truncate text-[13px] font-black tracking-tight text-white sm:mt-2 sm:text-xl">{categoryTotals[0]?.category || "—"}</p>
-                              <p className="mt-1 truncate text-[8px] text-slate-500 sm:text-[9px]">{categoryTotals[0] ? money(categoryTotals[0].total) : "No expenses yet"}</p>
-                            </div>
-                          </div>
-
-                          <div className="mt-3 grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto border-t border-white/[0.09] pt-3 sm:mt-5 sm:grid-cols-[0.8fr_1.4fr] sm:gap-7 sm:pt-5">
-                            <div className="min-w-0">
-                              <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-slate-500 sm:text-[9px]">Highest Monthly Spend</p>
-                              {categoryTotals.length > 0 ? (
-                                <>
-                                  <h4 className="mt-1.5 text-sm font-black tracking-tight text-white sm:mt-3 sm:text-2xl">{categoryTotals[0].category}</h4>
-                                  <p className="mt-1 text-lg font-black tracking-tight text-white sm:mt-2 sm:text-2xl">{money(categoryTotals[0].total)}</p>
-                                  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.08] sm:mt-4">
-                                    <div className="h-full rounded-full bg-gradient-to-r from-white/40 to-white/90" style={{ width: `${Math.min(100, (categoryTotals[0].total / Math.max(1, monthTotal)) * 100)}%` }} />
-                                  </div>
-                                  <p className="mt-1.5 text-[9px] text-slate-400">{Math.round((categoryTotals[0].total / Math.max(1, monthTotal)) * 100)}% of this month's expenses</p>
-                                </>
-                              ) : <p className="mt-2 text-xs text-slate-400">No spending recorded yet</p>}
-                            </div>
-
-                            <div className="min-w-0 sm:border-l sm:border-white/[0.08] sm:pl-6">
-                              <div className="mb-3 flex items-center justify-between gap-2">
-                                <div>
-                                  <h4 className="text-[10px] font-extrabold text-white sm:text-sm">Category-wise Spending</h4>
-                                  <p className="mt-0.5 text-[9px] text-slate-500 sm:text-[10px]">Monthly expense distribution</p>
-                                </div>
-                                <span className="text-[9px] font-semibold text-slate-500">{categoryTotals.length} {categoryTotals.length === 1 ? "category" : "categories"}</span>
-                              </div>
-                              {categoryTotals.length > 0 ? (
-                                <div className="space-y-3 sm:space-y-4">
-                                  {categoryTotals.slice(0, 4).map((item, index) => {
-                                    const share = Math.round((item.total / Math.max(1, monthTotal)) * 100);
-                                    return (
-                                      <div key={item.category} className="space-y-1.5">
-                                        <div className="flex items-center justify-between gap-3 text-[10px] sm:text-xs">
-                                          <span className="min-w-0 truncate font-semibold text-slate-200">{item.category}</span>
-                                          <span className="shrink-0 font-bold tabular-nums text-white">{money(item.total)} <span className="ml-1 text-slate-500">{share}%</span></span>
-                                        </div>
-                                        <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08] sm:h-2">
-                                          <div className="h-full rounded-full bg-gradient-to-r from-white/35 via-white/65 to-white/90 transition-all duration-500" style={{ width: `${Math.max(2, (item.total / Math.max(1, maxCategoryTotal)) * 100)}%`, opacity: Math.max(0.48, 1 - index * 0.09) }} />
-                                        </div>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              ) : <p className="py-3 text-center text-[10px] text-slate-400">Add an expense to see the monthly breakdown.</p>}
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-                    </div>
-                  </section>
-                ) : (
-                  <div className="relative z-10 rounded-2xl border border-white/[0.10] bg-white/[0.035] p-3 shadow-lg shadow-black/20 backdrop-blur-2xl space-y-4 sm:p-5">
-                    <div className="flex items-center gap-3">
-                      <button type="button" onClick={() => setExpenseSection("home")} className="shrink-0 px-3 py-2 rounded-xl border border-white/[0.12] bg-white/[0.045] text-slate-200 hover:bg-white/[0.09] hover:text-white text-xs font-bold transition-colors">← Back</button>
+                  <div className="space-y-5 sm:space-y-6">
+                    <header className="flex flex-col gap-4 rounded-[26px] border border-white/10 bg-[#0d1119] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-7">
                       <div className="min-w-0">
-                        <h2 className="text-base sm:text-lg font-black text-white">{expenseSection === "add" ? "Add Expenses" : expenseSection === "history" ? "Expenses History" : "Add Category"}</h2>
-                        <p className="text-[10px] sm:text-xs text-slate-400 mt-1">{expenseSection === "add" ? "Record and review expenses for the selected period." : expenseSection === "history" ? "Search and manage saved expense records." : "Create and manage your expense categories."}</p>
+                        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.045] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">
+                          <span className="h-1.5 w-1.5 rounded-full bg-white" /> Finance workspace
+                        </div>
+                        <h2 className="text-2xl font-black tracking-tight text-white sm:text-3xl">Expenses</h2>
+                        <p className="mt-1.5 max-w-xl text-xs leading-5 text-slate-400 sm:text-sm">A clear view of business spending, expense records and categories.</p>
                       </div>
-                    </div>
+                      <div className="flex items-center gap-2 self-start rounded-xl border border-white/10 bg-black/20 px-3.5 py-2.5 sm:self-auto">
+                        <Calendar className="h-4 w-4 text-slate-400" />
+                        <div>
+                          <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Current month</p>
+                          <p className="mt-0.5 text-xs font-bold text-white">{format(new Date(), "MMMM yyyy")}</p>
+                        </div>
+                      </div>
+                    </header>
+
+                    <section aria-label="Expense actions" className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+                      {[
+                        { id: "add", label: "Add expenses", description: "Record a new business expense", action: "Create expense", Icon: PlusCircle, number: "01" },
+                        { id: "history", label: "Expenses history", description: "Find and manage saved records", action: "View records", Icon: History, number: "02" },
+                        { id: "categories", label: "Add category", description: "Organize your spending types", action: "Manage categories", Icon: Tag, number: "03" }
+                      ].map(item => {
+                        const Icon = item.Icon;
+                        return (
+                          <button key={item.id} type="button" onClick={() => setExpenseSection(item.id as any)}
+                            className="group flex min-h-[104px] items-center gap-4 rounded-2xl border border-white/10 bg-[#111722] p-4 text-left transition-all duration-200 hover:border-white/25 hover:bg-[#171e2a] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:min-h-[168px] sm:flex-col sm:items-start sm:justify-between sm:p-5">
+                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.07] text-white transition-colors group-hover:bg-white group-hover:text-[#080b11]">
+                              <Icon className="h-5 w-5" />
+                            </span>
+                            <span className="min-w-0 flex-1 sm:w-full sm:flex-none">
+                              <span className="block text-sm font-extrabold text-white sm:text-base">{item.label}</span>
+                              <span className="mt-1 block text-[11px] leading-4 text-slate-400 sm:text-xs">{item.description}</span>
+                              <span className="mt-3 hidden items-center justify-between border-t border-white/[0.08] pt-3 text-[10px] font-bold text-slate-300 sm:flex">
+                                {item.action}<span className="text-base text-slate-500 transition-transform group-hover:translate-x-1">→</span>
+                              </span>
+                            </span>
+                            <span className="text-[10px] font-bold tracking-widest text-slate-600 sm:hidden">{item.number}</span>
+                          </button>
+                        );
+                      })}
+                    </section>
+
+                    <section aria-label="Monthly expense overview" className="overflow-hidden rounded-[26px] border border-white/10 bg-[#0d1119]">
+                      <div className="flex flex-col gap-2 border-b border-white/[0.08] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Monthly overview</p>
+                          <h3 className="mt-1 text-lg font-extrabold tracking-tight text-white sm:text-xl">Spending breakdown</h3>
+                          <p className="mt-1 text-[11px] text-slate-400">Your business expenses for {format(new Date(), "MMMM yyyy")}</p>
+                        </div>
+                        <span className="w-fit rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[10px] font-bold text-slate-300">{monthExpenses.length.toLocaleString()} records</span>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-[1.15fr_1fr_1fr] sm:gap-4 sm:p-6">
+                        <div className="rounded-2xl border border-white/10 bg-[#151c27] p-4 sm:p-5">
+                          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400"><Wallet className="h-4 w-4" /> Total expenses</div>
+                          <p className="mt-3 break-words text-2xl font-black tracking-tight text-white sm:text-3xl">{money(monthTotal)}</p>
+                          <p className="mt-1.5 text-[10px] text-slate-500">Total recorded this month</p>
+                        </div>
+                        <div className="rounded-2xl border border-white/10 bg-[#111722] p-4 sm:p-5">
+                          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400"><Receipt className="h-4 w-4" /> Expense entries</div>
+                          <p className="mt-3 text-2xl font-black tracking-tight text-white sm:text-3xl">{monthExpenses.length.toLocaleString()}</p>
+                          <p className="mt-1.5 text-[10px] text-slate-500">Transactions this month</p>
+                        </div>
+                        <div className="rounded-2xl border border-white/10 bg-[#111722] p-4 sm:p-5">
+                          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400"><TrendingUp className="h-4 w-4" /> Top category</div>
+                          <p className="mt-3 truncate text-xl font-black tracking-tight text-white sm:text-2xl">{categoryTotals[0]?.category || "—"}</p>
+                          <p className="mt-1.5 truncate text-[10px] text-slate-500">{categoryTotals[0] ? money(categoryTotals[0].total) : "No expenses recorded yet"}</p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-6 border-t border-white/[0.08] p-4 sm:grid-cols-[0.8fr_1.2fr] sm:gap-8 sm:p-6">
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Highest monthly spend</p>
+                          {categoryTotals.length > 0 ? (
+                            <>
+                              <h4 className="mt-3 break-words text-xl font-extrabold text-white">{categoryTotals[0].category}</h4>
+                              <p className="mt-1 text-lg font-bold tabular-nums text-slate-200">{money(categoryTotals[0].total)}</p>
+                              <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
+                                <div className="h-full rounded-full bg-white" style={{ width: (Math.min(100, (categoryTotals[0].total / Math.max(1, monthTotal)) * 100)) + "%" }} />
+                              </div>
+                              <p className="mt-2 text-[11px] text-slate-400">{Math.round((categoryTotals[0].total / Math.max(1, monthTotal)) * 100)}% of this month's expenses</p>
+                            </>
+                          ) : <p className="mt-3 text-xs text-slate-500">Your highest spending category will appear here.</p>}
+                        </div>
+                        <div className="min-w-0 sm:border-l sm:border-white/[0.08] sm:pl-7">
+                          <div className="mb-4 flex items-center justify-between gap-3">
+                            <div>
+                              <h4 className="text-sm font-bold text-white">Category distribution</h4>
+                              <p className="mt-1 text-[10px] text-slate-500">Monthly spend by category</p>
+                            </div>
+                            <span className="text-[10px] font-semibold text-slate-500">{categoryTotals.length} categories</span>
+                          </div>
+                          {categoryTotals.length > 0 ? (
+                            <div className="space-y-4">
+                              {categoryTotals.slice(0, 5).map(item => {
+                                const share = Math.round((item.total / Math.max(1, monthTotal)) * 100);
+                                return (
+                                  <div key={item.category} className="space-y-2">
+                                    <div className="flex items-center justify-between gap-3 text-xs">
+                                      <span className="min-w-0 truncate font-semibold text-slate-300">{item.category}</span>
+                                      <span className="shrink-0 font-bold tabular-nums text-white">{money(item.total)} <span className="ml-1 text-[10px] text-slate-500">{share}%</span></span>
+                                    </div>
+                                    <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+                                      <div className="h-full rounded-full bg-slate-200" style={{ width: (Math.max(2, (item.total / Math.max(1, maxCategoryTotal)) * 100)) + "%" }} />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : <div className="rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-xs text-slate-500">Add an expense to see your category breakdown.</div>}
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                ) : (
+                  <div className="space-y-4 sm:space-y-5">
+                    <header className="flex items-start gap-3 rounded-2xl border border-white/10 bg-[#0d1119] p-4 sm:items-center sm:p-5">
+                      <button type="button" onClick={() => setExpenseSection("home")} aria-label="Back to expenses overview"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white transition-colors hover:bg-white/[0.10]">←</button>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-slate-500">Expenses workspace</p>
+                        <h2 className="mt-1 text-lg font-extrabold tracking-tight text-white sm:text-xl">{expensePageTitle}</h2>
+                        <p className="mt-1 text-[11px] leading-5 text-slate-400 sm:text-xs">{expensePageDescription}</p>
+                      </div>
+                    </header>
                     {(expenseSection === "add" || expenseSection === "history") && renderExpenseDateFilters()}
                   </div>
                 )}
 
                 {expenseSection === "add" && (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    <div className="lg:col-span-7 rounded-2xl border border-white/[0.10] bg-white/[0.035] p-4 shadow-xl shadow-black/20 backdrop-blur-2xl space-y-5 sm:p-6">
-                      <div>
-                        <h3 className="text-sm font-bold text-white">Add New Expense</h3>
-                        <p className="text-[10px] text-slate-400 mt-1">Enter the date, category, amount and reason for the expense.</p>
+                  <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.85fr)] lg:gap-5">
+                    <section className="rounded-2xl border border-white/10 bg-[#0d1119] p-4 sm:p-6">
+                      <div className="mb-5 border-b border-white/[0.08] pb-4">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">New record</p>
+                        <h3 className="mt-1 text-base font-extrabold text-white">Expense details</h3>
+                        <p className="mt-1 text-[11px] text-slate-400">Complete the details below to save this expense.</p>
                       </div>
                       <form onSubmit={handleAddExpense} className="space-y-4" id="outgoing-add-form">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Expense Date *</label>
-                            <input type="date" required value={expenseDate} onChange={e => setExpenseDate(e.target.value)}
-                              className="w-full px-3 py-3 bg-black/25 border border-slate-800 rounded-xl text-white text-sm outline-none focus:border-white/40" />
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div className="space-y-2">
+                            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Expense date *</label>
+                            <input type="date" required value={expenseDate} onChange={e => setExpenseDate(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#080b11] px-3.5 py-3 text-sm text-white outline-none transition-colors focus:border-white/40" />
                           </div>
-                          <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Expense Category *</label>
-                            <select required value={expenseCategory} onChange={e => setExpenseCategory(e.target.value)}
-                              className="w-full px-3 py-3 bg-black/25 border border-slate-800 rounded-xl text-white text-sm outline-none focus:border-white/40">
+                          <div className="space-y-2">
+                            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Category *</label>
+                            <select required value={expenseCategory} onChange={e => setExpenseCategory(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#080b11] px-3.5 py-3 text-sm text-white outline-none focus:border-white/40">
                               {allCategories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
                             </select>
                           </div>
                         </div>
-                        <div className="space-y-1.5">
+                        <div className="space-y-2">
                           <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Amount ({businessInfo.currencySymbol || "৳"}) *</label>
-                          <input type="number" min="0.01" step="0.01" required value={expenseAmount} onChange={e => setExpenseAmount(e.target.value)}
-                            placeholder="Enter expense amount" className="w-full px-3 py-3 bg-black/25 border border-slate-800 rounded-xl text-white text-sm outline-none focus:border-white/40 font-mono" />
+                          <input type="number" min="0.01" step="0.01" required value={expenseAmount} onChange={e => setExpenseAmount(e.target.value)} placeholder="Enter expense amount" className="w-full rounded-xl border border-white/10 bg-[#080b11] px-3.5 py-3 text-base font-semibold tabular-nums text-white outline-none placeholder:text-slate-600 focus:border-white/40" />
                         </div>
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Expense Details / Reason *</label>
-                          <textarea required value={expenseDesc} onChange={e => setExpenseDesc(e.target.value)}
-                            placeholder="Write why this expense was made. Example: showroom electricity bill for November."
-                            rows={5} className="w-full px-3 py-3 bg-black/25 border border-slate-800 rounded-xl text-white text-sm outline-none focus:border-white/40 resize-y" />
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Expense details / reason *</label>
+                          <textarea required value={expenseDesc} onChange={e => setExpenseDesc(e.target.value)} placeholder="Describe why this expense was made..." rows={5} className="w-full resize-y rounded-xl border border-white/10 bg-[#080b11] px-3.5 py-3 text-sm leading-6 text-white outline-none placeholder:text-slate-600 focus:border-white/40" />
                         </div>
-                        <button type="submit" className="w-full py-3.5 bg-white hover:bg-slate-200 text-[#08090d] font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-2">
-                          <PlusCircle className="w-4 h-4" /> Save Expense
+                        <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3.5 text-xs font-extrabold uppercase tracking-wider text-[#080b11] transition-colors hover:bg-slate-200">
+                          <PlusCircle className="h-4 w-4" /> Save expense
                         </button>
                       </form>
-                    </div>
-                    <div className="lg:col-span-5 rounded-2xl border border-white/[0.10] bg-white/[0.035] p-4 shadow-xl shadow-black/20 backdrop-blur-2xl space-y-3 sm:p-5">
-                      <h3 className="text-sm font-bold text-white">Quick Overview</h3>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="bg-white/[0.045] rounded-xl p-3 border border-slate-800"><span className="text-[9px] text-slate-500 uppercase block">Selected Period</span><strong className="text-sm text-white font-mono">{money(selectedPeriodTotal)}</strong></div>
-                        <div className="bg-white/[0.045] rounded-xl p-3 border border-slate-800"><span className="text-[9px] text-slate-500 uppercase block">Entries</span><strong className="text-sm text-white font-mono">{selectedPeriodExpenses.length}</strong></div>
-                      </div>
-                      <h4 className="text-[10px] uppercase tracking-wider text-slate-400 font-bold pt-2">Highest Expense Categories</h4>
-                      {selectedPeriodCategoryTotals.slice(0, 5).length ? selectedPeriodCategoryTotals.slice(0, 5).map(item => (
-                        <div key={item.category} className="flex items-center justify-between gap-2 border-b border-slate-800/70 pb-2 text-xs">
-                          <span className="text-slate-300 truncate">{item.category}</span><strong className="text-white/85 font-mono shrink-0">{money(item.total)}</strong>
+                    </section>
+                    <aside className="space-y-4">
+                      <section className="rounded-2xl border border-white/10 bg-[#0d1119] p-4 sm:p-5">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Selected period</p>
+                        <h3 className="mt-1 text-base font-extrabold text-white">Expense summary</h3>
+                        <div className="mt-4 grid grid-cols-2 gap-3">
+                          <div className="rounded-xl border border-white/10 bg-white/[0.035] p-3">
+                            <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Total amount</p>
+                            <p className="mt-2 break-words text-base font-black tabular-nums text-white">{money(selectedPeriodTotal)}</p>
+                          </div>
+                          <div className="rounded-xl border border-white/10 bg-white/[0.035] p-3">
+                            <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Entries</p>
+                            <p className="mt-2 text-base font-black tabular-nums text-white">{selectedPeriodExpenses.length.toLocaleString()}</p>
+                          </div>
                         </div>
-                      )) : <p className="text-xs text-slate-500">No category totals yet.</p>}
-                      <button type="button" onClick={() => setExpenseSection("history")} className="w-full mt-2 py-2.5 border border-slate-700 hover:border-white/30 rounded-xl text-xs font-bold text-slate-300 hover:text-white">View Expenses History</button>
-                    </div>
+                      </section>
+                      <section className="rounded-2xl border border-white/10 bg-[#0d1119] p-4 sm:p-5">
+                        <h4 className="text-xs font-bold text-white">Top expense categories</h4>
+                        <p className="mt-1 text-[10px] text-slate-500">Based on the selected date range</p>
+                        <div className="mt-4 space-y-3">
+                          {selectedPeriodCategoryTotals.slice(0, 5).length ? selectedPeriodCategoryTotals.slice(0, 5).map(item => (
+                            <div key={item.category} className="flex items-center justify-between gap-3 border-b border-white/[0.07] pb-3 last:border-0 last:pb-0">
+                              <span className="min-w-0 truncate text-xs text-slate-300">{item.category}</span>
+                              <strong className="shrink-0 text-xs tabular-nums text-white">{money(item.total)}</strong>
+                            </div>
+                          )) : <p className="text-xs text-slate-500">No category totals for this period.</p>}
+                        </div>
+                        <button type="button" onClick={() => setExpenseSection("history")} className="mt-4 w-full rounded-xl border border-white/10 bg-white/[0.035] px-3 py-3 text-[11px] font-bold text-slate-200 transition-colors hover:bg-white/[0.08]">View expense history <span className="ml-1">→</span></button>
+                      </section>
+                    </aside>
                   </div>
                 )}
 
                 {expenseSection === "history" && (
-                  <div className="rounded-2xl border border-white/[0.10] bg-transparent overflow-hidden" id="expenses-list-panel">
-                    <div className="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div><h3 className="text-sm font-bold text-white">Expenses History</h3><p className="text-[10px] text-slate-400 mt-1">Review every saved expense and its reason.</p></div>
-                      <div className="sm:text-right"><span className="block text-[9px] text-slate-500 uppercase">Filtered Total</span><strong className="text-sm text-white font-mono">{money(sortedHistory.reduce((sum,e)=>sum+(Number(e.amount)||0),0))}</strong></div>
+                  <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d1119]" id="expenses-list-panel">
+                    <div className="flex flex-col gap-3 border-b border-white/[0.08] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Records</p>
+                        <h3 className="mt-1 text-base font-extrabold text-white">Expense history</h3>
+                        <p className="mt-1 text-[10px] text-slate-400">{sortedHistory.length.toLocaleString()} matching records</p>
+                      </div>
+                      <div className="rounded-xl border border-white/10 bg-[#151c27] px-4 py-3 sm:min-w-[190px] sm:text-right">
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Filtered total</p>
+                        <strong className="mt-1 block text-lg font-black tabular-nums text-white">{money(sortedHistory.reduce((sum,e)=>sum+(Number(e.amount)||0),0))}</strong>
+                      </div>
                     </div>
-                    <div className="p-3 sm:p-4 border-b border-slate-800">
-                      <select value={expenseFilterCategory} onChange={e => setExpenseFilterCategory(e.target.value)} className="w-full sm:w-64 px-3 py-2.5 bg-black/25 border border-slate-800 rounded-xl text-xs text-white">
-                        {["All", ...allCategories].map(cat => <option key={cat} value={cat}>{cat === "All" ? "All Categories" : cat}</option>)}
+                    <div className="border-b border-white/[0.08] p-3 sm:p-4">
+                      <label className="mb-2 block text-[10px] font-bold uppercase tracking-wider text-slate-500">Filter by category</label>
+                      <select value={expenseFilterCategory} onChange={e => setExpenseFilterCategory(e.target.value)} className="w-full rounded-xl border border-white/10 bg-[#080b11] px-3.5 py-3 text-xs text-white outline-none focus:border-white/40 sm:max-w-xs">
+                        {["All", ...allCategories].map(cat => <option key={cat} value={cat}>{cat === "All" ? "All categories" : cat}</option>)}
                       </select>
                     </div>
-                    <div className="p-3 sm:p-4 space-y-3 max-h-[720px] overflow-y-auto">
+                    <div className="space-y-3 p-3 sm:p-4">
                       {sortedHistory.length ? sortedHistory.map(e => (
-                        <article key={e.id} className="border-b border-white/[0.09] bg-transparent rounded-none p-3 sm:p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 last:border-b-0 hover:bg-white/[0.025] transition-colors">
+                        <article key={e.id} className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-[#111722] p-3.5 transition-colors hover:border-white/15 sm:flex-row sm:items-center sm:justify-between sm:p-4">
                           <div className="min-w-0 flex-1 space-y-2">
-                            <div className="flex flex-wrap items-center gap-2"><span className="px-2 py-1 rounded-lg bg-white/[0.06] border border-white/[0.12] text-white/85 text-[10px] font-bold">{e.category}</span><span className="text-[10px] text-slate-500">{e.source === "delivery" && e.recordedAt ? new Date(e.recordedAt).toLocaleString() : e.date}</span>{e.source === "delivery" && <span className={`px-2 py-1 rounded-lg text-[9px] font-bold ${e.paymentStatus === "paid" ? "bg-emerald-500/10 text-emerald-300" : "bg-amber-500/10 text-amber-300"}`}>{e.paymentStatus === "paid" ? "Paid" : "Unpaid"} · Delivery</span>}</div>
-                            <p className="text-xs text-slate-200 whitespace-pre-line break-words">{e.description}{e.source === "delivery" && e.driverName ? ` · Driver: ${e.driverName}` : ""}</p>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[10px] font-bold text-white">{e.category}</span>
+                              <span className="text-[10px] text-slate-500">{e.source === "delivery" && e.recordedAt ? new Date(e.recordedAt).toLocaleString() : e.date}</span>
+                              {e.source === "delivery" && <span className={e.paymentStatus === "paid" ? "rounded-lg bg-emerald-500/10 px-2 py-1 text-[9px] font-bold text-emerald-300" : "rounded-lg bg-amber-500/10 px-2 py-1 text-[9px] font-bold text-amber-300"}>{e.paymentStatus === "paid" ? "Paid" : "Unpaid"} · Delivery</span>}
+                            </div>
+                            <p className="break-words whitespace-pre-line text-xs leading-5 text-slate-200">{e.description}{e.source === "delivery" && e.driverName ? " · Driver: " + e.driverName : ""}</p>
                           </div>
-                          <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 sm:shrink-0">
-                            <strong className="text-sm text-white/85 font-mono">{money(e.amount)}</strong>
+                          <div className="flex items-center justify-between gap-3 border-t border-white/[0.07] pt-3 sm:min-w-[180px] sm:flex-col sm:items-end sm:border-0 sm:pt-0">
+                            <strong className="text-sm font-extrabold tabular-nums text-white">{money(e.amount)}</strong>
                             <div className="flex gap-2">
-                              <button type="button" onClick={() => { setEditingExpense(e); setEditExpenseDesc(e.description); setEditExpenseCategory(e.category); setEditExpenseAmount(String(e.amount)); setEditExpenseDate(e.date); setEditExpenseRecordedAt(e.source === "delivery" ? toLocalDateTimeInput(e.recordedAt || e.date) : ""); }}
-                                className="px-3 py-1.5 rounded-lg bg-white/[0.06] text-slate-200 text-[10px] font-bold flex items-center gap-1"><Edit3 className="w-3 h-3" /> Edit</button>
-                              <button type="button" onClick={() => setDeleteExpenseId(e.id)} className="px-3 py-1.5 rounded-lg bg-white/[0.06] text-white/85 text-[10px] font-bold flex items-center gap-1"><Trash2 className="w-3 h-3" /> Delete</button>
+                              <button type="button" onClick={() => { setEditingExpense(e); setEditExpenseDesc(e.description); setEditExpenseCategory(e.category); setEditExpenseAmount(String(e.amount)); setEditExpenseDate(e.date); setEditExpenseRecordedAt(e.source === "delivery" ? toLocalDateTimeInput(e.recordedAt || e.date) : ""); }} className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.045] px-3 py-2 text-[10px] font-bold text-slate-200 hover:bg-white/[0.09]"><Edit3 className="h-3 w-3" /> Edit</button>
+                              <button type="button" onClick={() => setDeleteExpenseId(e.id)} className="flex items-center gap-1.5 rounded-lg border border-rose-400/15 bg-rose-400/[0.06] px-3 py-2 text-[10px] font-bold text-rose-200 hover:bg-rose-400/[0.12]"><Trash2 className="h-3 w-3" /> Delete</button>
                             </div>
                           </div>
                         </article>
-                      )) : <div className="py-14 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">No expense records found for this filter.</div>}
+                      )) : <div className="rounded-xl border border-dashed border-white/10 px-4 py-14 text-center"><History className="mx-auto h-7 w-7 text-slate-600" /><p className="mt-3 text-xs font-semibold text-slate-300">No expense records found</p><p className="mt-1 text-[10px] text-slate-500">Try another date range or category filter.</p></div>}
                     </div>
-                  </div>
+                  </section>
                 )}
 
                 {expenseSection === "categories" && (
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    <div className="lg:col-span-5 rounded-2xl border border-white/[0.10] bg-white/[0.035] p-4 shadow-xl shadow-black/20 backdrop-blur-2xl space-y-4 sm:p-5">
-                      <div><h3 className="text-sm font-bold text-white">Add Expense Category</h3><p className="text-[10px] text-slate-400 mt-1">Create a category to organize future expenses.</p></div>
+                  <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.2fr)] lg:gap-5">
+                    <section className="rounded-2xl border border-white/10 bg-[#0d1119] p-4 sm:p-5">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Category setup</p>
+                      <h3 className="mt-1 text-base font-extrabold text-white">Create a category</h3>
+                      <p className="mt-1 text-[11px] leading-5 text-slate-400">Add a category to keep your business expenses organized.</p>
                       <form onSubmit={e => {
                         e.preventDefault();
                         const name = newCategoryName.trim();
@@ -8029,43 +8034,50 @@ _${businessInfo.name}_`;
                         setExpenseCategory(name);
                         setNewCategoryName("");
                         triggerNotification("Expense category added successfully.", "success");
-                      }} className="space-y-3">
-                        <input value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)} placeholder="e.g. Internet Bill, Transport, Repair" required
-                          className="w-full px-3 py-3 bg-black/25 border border-slate-800 rounded-xl text-sm text-white outline-none focus:border-white/40" />
-                        <button type="submit" className="w-full py-3 rounded-xl bg-white hover:bg-slate-200 text-[#08090d] text-xs font-extrabold flex items-center justify-center gap-2"><Plus className="w-4 h-4" /> Add Category</button>
+                      }} className="mt-5 space-y-3">
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Category name</label>
+                        <input value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)} placeholder="e.g. Internet bill, transport, repair" required className="w-full rounded-xl border border-white/10 bg-[#080b11] px-3.5 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-white/40" />
+                        <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-extrabold text-[#080b11] transition-colors hover:bg-slate-200"><Plus className="h-4 w-4" /> Add category</button>
                       </form>
-                    </div>
-                    <div className="lg:col-span-7 rounded-2xl border border-white/[0.10] bg-white/[0.035] p-4 shadow-xl shadow-black/20 backdrop-blur-2xl space-y-3 sm:p-5">
-                      <div><h3 className="text-sm font-bold text-white">Manage Expense Categories</h3><p className="text-[10px] text-slate-400 mt-1">Edit or delete a category. Existing expense records will be preserved.</p></div>
-                      {allCategories.map(cat => (
-                        <div key={cat} className="border-b border-white/[0.09] bg-transparent rounded-none p-3 flex flex-col sm:flex-row sm:items-center gap-2 last:border-b-0 hover:bg-white/[0.025] transition-colors">
-                          {categoryToManage === cat ? (
-                            <>
-                              <input value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)} className="flex-1 min-w-0 px-3 py-2 bg-black/25 border border-slate-700 rounded-lg text-xs text-white" autoFocus />
-                              <div className="flex gap-2">
-                                <button type="button" onClick={() => handleEditExpenseCategory(cat,newCategoryName)} className="px-3 py-2 rounded-lg bg-white text-[#08090d] text-[10px] font-bold">Save</button>
-                                <button type="button" onClick={() => {setCategoryToManage(null);setNewCategoryName("");}} className="px-3 py-2 rounded-lg bg-white/[0.06] text-slate-300 text-[10px] font-bold">Cancel</button>
-                              </div>
-                            </>
-                          ) : (
-                            <>
-                              <span className="flex-1 text-xs font-semibold text-slate-200">{cat}</span>
-                              <span className="text-[10px] text-slate-500">{expenses.filter(e=>e.category===cat).length} records · {money(expenses.filter(e=>e.category===cat).reduce((sum,e)=>sum+(Number(e.amount)||0),0))} total</span>
-                              <div className="flex gap-2">
-                                <button type="button" onClick={() => {setCategoryToManage(cat);setNewCategoryName(cat);}} className="px-3 py-2 rounded-lg bg-white/[0.06] text-slate-300 text-[10px] font-bold flex items-center gap-1"><Edit3 className="w-3 h-3" /> Edit</button>
-                                <button type="button" disabled={cat === "Others"} onClick={() => handleDeleteExpenseCategory(cat)} className="px-3 py-2 rounded-lg bg-white/[0.06] text-white/85 text-[10px] font-bold flex items-center gap-1 disabled:opacity-30"><Trash2 className="w-3 h-3" /> Delete</button>
-                              </div>
-                            </>
-                          )}
+                    </section>
+                    <section className="rounded-2xl border border-white/10 bg-[#0d1119] p-4 sm:p-5">
+                      <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] pb-4">
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Your setup</p>
+                          <h3 className="mt-1 text-base font-extrabold text-white">Manage categories</h3>
+                          <p className="mt-1 text-[10px] text-slate-400">Existing expense records remain preserved when a category is edited.</p>
                         </div>
-                      ))}
-                    </div>
+                        <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[10px] font-bold text-slate-300">{allCategories.length} total</span>
+                      </div>
+                      <div className="mt-2 divide-y divide-white/[0.07]">
+                        {allCategories.map(cat => (
+                          <div key={cat} className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center">
+                            {categoryToManage === cat ? (
+                              <>
+                                <input value={newCategoryName} onChange={e => setNewCategoryName(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-white/15 bg-[#080b11] px-3 py-2.5 text-xs text-white outline-none focus:border-white/40" autoFocus />
+                                <div className="flex gap-2">
+                                  <button type="button" onClick={() => handleEditExpenseCategory(cat,newCategoryName)} className="rounded-lg bg-white px-3 py-2 text-[10px] font-bold text-[#080b11]">Save</button>
+                                  <button type="button" onClick={() => {setCategoryToManage(null);setNewCategoryName("");}} className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[10px] font-bold text-slate-300">Cancel</button>
+                                </div>
+                              </>
+                            ) : (
+                              <>
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-xs font-bold text-slate-200">{cat}</p>
+                                  <p className="mt-1 text-[10px] text-slate-500">{expenses.filter(e=>e.category===cat).length.toLocaleString()} records · {money(expenses.filter(e=>e.category===cat).reduce((sum,e)=>sum+(Number(e.amount)||0),0))} total</p>
+                                </div>
+                                <div className="flex gap-2">
+                                  <button type="button" onClick={() => {setCategoryToManage(cat);setNewCategoryName(cat);}} className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.045] px-3 py-2 text-[10px] font-bold text-slate-200"><Edit3 className="h-3 w-3" /> Edit</button>
+                                  <button type="button" disabled={cat === "Others"} onClick={() => handleDeleteExpenseCategory(cat)} className="flex items-center gap-1.5 rounded-lg border border-rose-400/15 bg-rose-400/[0.06] px-3 py-2 text-[10px] font-bold text-rose-200 disabled:cursor-not-allowed disabled:opacity-30"><Trash2 className="h-3 w-3" /> Delete</button>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </section>
                   </div>
                 )}
-
-
-
-                </div>
               </div>
             );
           })()}
