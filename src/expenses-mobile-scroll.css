@@ -1,19 +1,34 @@
-/* Mobile Expenses workspace: one reliable vertical scroll container.
-   The app shell already reserves space for the sticky top bar and fixed bottom nav.
-   Let the flex layout calculate the remaining height instead of guessing from 100dvh. */
+/* Expenses on phones: keep the app shell fixed while the content region scrolls.
+   The workspace is a flex column; the content takes only the space below its header
+   and scrolls naturally above the fixed bottom navigation. */
 @media (max-width: 767px) {
-  #scrollable-content-area:has(#view-expenses-outer-container) {
-    display: block !important;
-    flex: 1 1 0% !important;
+  #terminal-layout:has(#view-expenses-outer-container) {
+    height: 100dvh !important;
     min-height: 0 !important;
-    height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #viewport-workspace:has(#view-expenses-outer-container) {
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 1 1 0% !important;
+    overflow: hidden !important;
+  }
+
+  #scrollable-content-area:has(#view-expenses-outer-container) {
+    display: flex !important;
+    flex: 1 1 0% !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    min-height: 0 !important;
+    height: auto !important;
     max-height: none !important;
     width: 100% !important;
     box-sizing: border-box !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
-    overscroll-behavior-y: contain !important;
+    overscroll-behavior-y: auto !important;
     touch-action: pan-y !important;
     padding: 8px 8px calc(20px + env(safe-area-inset-bottom)) !important;
     scrollbar-width: thin;
@@ -24,6 +39,7 @@
     min-height: max-content !important;
     height: auto !important;
     overflow: visible !important;
+    flex: 0 0 auto !important;
   }
 
   #scrollable-content-area:has(#view-expenses-outer-container) #view-expenses-outer-container {
