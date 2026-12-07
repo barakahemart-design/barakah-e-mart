@@ -3588,7 +3588,6 @@ export default function App() {
     let startX = 0;
     let startY = 0;
     let validStart = false;
-    const isExpensesHome = activeTab === "expenses" && expenseSection === "home";
     const previousOverscroll = document.documentElement.style.overscrollBehaviorY;
     const previousBodyOverscroll = document.body.style.overscrollBehaviorY;
     document.documentElement.style.overscrollBehaviorY = "none";
@@ -3618,12 +3617,8 @@ export default function App() {
       const touch = event.touches[0];
       const deltaY = touch.clientY - startY;
       const deltaX = Math.abs(touch.clientX - startX);
-      // Expenses Home is a fixed, one-screen workspace: block both upward and
-      // downward page movement there, while leaving other screens scrollable.
-      if (isExpensesHome && deltaX < 90 && Math.abs(deltaY) > 2) {
-        event.preventDefault();
-        return;
-      }
+      // Expenses Home must use the browser's native vertical scrolling.
+      // Only suppress downward movement at the top of a page to prevent pull-to-refresh.
       if (deltaY > 0 && deltaX < 90 && !canScrollUpFromTarget(event.target)) {
         event.preventDefault();
       }
