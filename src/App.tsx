@@ -5159,7 +5159,7 @@ _${businessInfo.name}_`;
         </header>
 
         {/* -------------------- MAIN SCROLLABLE VIEWPORT CONTENT -------------------- */}
-        <div className="flex-1 p-6 overflow-y-auto space-y-6" id="scrollable-content-area">
+        <div className={`flex-1 min-h-0 space-y-6 ${activeTab === "expenses" && expenseSection === "home" ? "flex items-center justify-center overflow-hidden p-3" : "p-6 overflow-y-auto"}`} id="scrollable-content-area">
 
           {/* DYNAMIC SUCCESS POPUP ANIMATION OVERLAY */}
           {successTriggerMsg && (
@@ -7766,7 +7766,7 @@ _${businessInfo.name}_`;
               );
 
               return (
-              <div className={`relative isolate overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#040508] shadow-[0_24px_80px_rgba(0,0,0,0.42)] animate-fade-in ${expenseSection === "home" ? "h-[calc(100dvh-140px)] min-h-0 p-2 sm:h-auto sm:min-h-0 sm:space-y-5 sm:p-5 lg:p-6" : "space-y-5 p-3 sm:p-5 lg:p-6"}`} id="view-expenses-outer-container">
+              <div className={`relative isolate overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#040508] shadow-[0_24px_80px_rgba(0,0,0,0.42)] animate-fade-in ${expenseSection === "home" ? "h-[calc(100%-16px)] w-full min-h-0 p-2 sm:h-auto sm:min-h-0 sm:space-y-5 sm:p-5 lg:p-6" : "space-y-5 p-3 sm:p-5 lg:p-6"}`} id="view-expenses-outer-container">
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-80" style={{ backgroundImage: "radial-gradient(ellipse at 12% 5%, rgba(255,255,255,0.035), transparent 42%), radial-gradient(ellipse at 90% 90%, rgba(255,255,255,0.025), transparent 40%)" }} />
                 <div className={`relative z-10 ${expenseSection === "home" ? "h-full min-h-0 sm:space-y-5" : "space-y-5"}`}>
                 {expenseSection === "home" ? (
