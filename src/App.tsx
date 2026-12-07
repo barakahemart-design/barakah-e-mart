@@ -7916,7 +7916,7 @@ _${businessInfo.name}_`;
                       </section>
                     </div>
                   </section>
-                ) :
+                ) : (
                   <div className="relative z-10 rounded-2xl border border-white/[0.10] bg-white/[0.035] p-3 shadow-lg shadow-black/20 backdrop-blur-2xl space-y-4 sm:p-5">
                     <div className="flex items-center gap-3">
                       <button type="button" onClick={() => setExpenseSection("home")} className="shrink-0 px-3 py-2 rounded-xl border border-white/[0.12] bg-white/[0.045] text-slate-200 hover:bg-white/[0.09] hover:text-white text-xs font-bold transition-colors">← Back</button>
