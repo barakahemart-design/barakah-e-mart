@@ -2909,13 +2909,23 @@ export default function App() {
     const originalPur = purchases.find(p => p.id === id);
     if (!originalPur) return;
     const targetUid = firebaseAuth.currentUser?.uid || activeUser?.uid;
+    const nextSupplierId = updatedFields.supplierId ?? originalPur.supplierId;
+    const nextSupplier = contacts.find(c => c.id === nextSupplierId);
+    const nextTotal = Number(updatedFields.totalAmount ?? (Number(updatedFields.quantity ?? originalPur.quantity) * Number(updatedFields.unitPrice ?? originalPur.buyPrice)));
+    const nextCashPaid = Math.min(nextTotal, Math.max(0, Number(updatedFields.cashPaid ?? originalPur.cashPaid ?? 0)));
+    const nextDueAmount = Math.max(0, Number(updatedFields.dueAmount ?? (nextTotal - nextCashPaid)));
     const updatedPur = {
       ...originalPur,
       ...updatedFields,
       productId: updatedFields.productId ?? originalPur.productId,
+      supplierId: nextSupplierId,
+      supplierName: nextSupplier?.name || (nextSupplierId === "walk-in-supplier" ? "Walk-in Supplier" : originalPur.supplierName || "Unknown Supplier"),
       quantity: Number(updatedFields.quantity ?? originalPur.quantity),
       buyPrice: Number(updatedFields.unitPrice ?? updatedFields.buyPrice ?? originalPur.buyPrice),
-      totalAmount: Number(updatedFields.totalAmount ?? (Number(updatedFields.quantity ?? originalPur.quantity) * Number(updatedFields.unitPrice ?? originalPur.buyPrice)))
+      totalAmount: nextTotal,
+      cashPaid: nextCashPaid,
+      dueAmount: nextDueAmount,
+      originallyCredit: nextDueAmount > 0
     };
 
     const originalProduct = products.find(prod => prod.id === originalPur.productId);
@@ -4012,6 +4022,48 @@ export default function App() {
     }
     triggerNotification(`Supplier [${supplier.name}] added successfully!`, "success");
     return newId;
+  };
+
+  const handlePurchaseEditSupplier = (id: string, supplier: { name: string; phone: string; address: string }) => {
+    if (currentPanel !== "admin") {
+      triggerNotification("Only administrators can edit supplier profiles.", "error");
+      return;
+    }
+    const existing = contacts.find(contact => contact.id === id && contact.type === "supplier");
+    if (!existing) return;
+    const updatedContact = { ...existing, name: supplier.name.trim(), phone: supplier.phone.trim(), address: supplier.address.trim() || "Dhaka, Bangladesh" };
+    setContacts(prev => prev.map(contact => contact.id === id ? updatedContact : contact));
+    if (activeUser && !activeUser.isGuest) {
+      saveCustomer(activeUser.uid, updatedContact).catch(error => console.error("Supplier update sync failed:", error));
+    }
+    triggerNotification(`Supplier [${updatedContact.name}] updated successfully.`, "success");
+  };
+
+  const handlePurchaseDeleteSupplier = async (id: string): Promise<boolean> => {
+    if (currentPanel !== "admin") {
+      triggerNotification("Only administrators can delete supplier profiles.", "error");
+      return false;
+    }
+    const supplier = contacts.find(contact => contact.id === id && contact.type === "supplier");
+    if (!supplier) return false;
+    const outstanding = purchases
+      .filter(purchase => purchase.supplierId === id)
+      .reduce((sum, purchase) => sum + Math.max(0, Number(purchase.dueAmount ?? (Number(purchase.totalAmount || 0) - Number(purchase.cashPaid || 0)))), 0);
+    if (outstanding > 0.000001) {
+      triggerNotification(`Cannot delete ${supplier.name}: ${businessInfo.currencySymbol} ${outstanding.toLocaleString()} supplier due is still unpaid. Settle the due first.`, "error");
+      return false;
+    }
+    try {
+      await deleteCloudDocument("customers", supplier.firestoreId ?? supplier.id);
+      if (activeUser && !activeUser.isGuest) await deleteCustomer(supplier.id);
+      setContacts(prev => prev.filter(contact => contact.id !== id));
+      triggerNotification(`Supplier [${supplier.name}] deleted. Historical purchase records are preserved.`, "success");
+      return true;
+    } catch (error) {
+      console.error("Supplier deletion failed:", error);
+      triggerNotification("Supplier could not be deleted. Please try again.", "error");
+      return false;
+    }
   };
 
   // -----------------------------------------------------------------
@@ -6267,6 +6319,8 @@ _${businessInfo.name}_`;
               onDeletePurchase={handleDeletePurchase}
               onEditPurchase={handleEditPurchase}
               onAddSupplier={handlePurchaseAddSupplier}
+              onEditSupplier={handlePurchaseEditSupplier}
+              onDeleteSupplier={handlePurchaseDeleteSupplier}
               currencySymbol={businessInfo.currencySymbol}
             />
           )}
