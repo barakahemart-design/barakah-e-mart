@@ -3,11 +3,16 @@
   "buildCommand": "npm run prebuild && vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
   "outputDirectory": "dist",
   "functions": {
-    "api/**/*.ts": {
+    "api/handler.ts": {
       "includeFiles": "dist/server.cjs",
-      "regions": [
-        "sin1"
-      ]
+      "regions": ["sin1"]
+    },
+    "api/health.ts": {
+      "includeFiles": "dist/server.cjs",
+      "regions": ["sin1"]
+    },
+    "api/[...path].ts": {
+      "regions": ["sin1"]
     }
   },
   "rewrites": [
