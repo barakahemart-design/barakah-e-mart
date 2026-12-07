@@ -497,6 +497,7 @@ export default function App() {
     let startX = 0;
     let startY = 0;
     let validStart = false;
+    const isExpensesHome = activeTab === "expenses" && expenseSection === "home";
     const previousOverscroll = document.documentElement.style.overscrollBehaviorY;
     const previousBodyOverscroll = document.body.style.overscrollBehaviorY;
     document.documentElement.style.overscrollBehaviorY = "none";
@@ -526,6 +527,12 @@ export default function App() {
       const touch = event.touches[0];
       const deltaY = touch.clientY - startY;
       const deltaX = Math.abs(touch.clientX - startX);
+      // Expenses Home is a fixed, one-screen workspace: block both upward and
+      // downward page movement there, while leaving other screens scrollable.
+      if (isExpensesHome && deltaX < 90 && Math.abs(deltaY) > 2) {
+        event.preventDefault();
+        return;
+      }
       if (deltaY > 0 && deltaX < 90 && !canScrollUpFromTarget(event.target)) {
         event.preventDefault();
       }
@@ -544,7 +551,7 @@ export default function App() {
       document.documentElement.style.overscrollBehaviorY = previousOverscroll;
       document.body.style.overscrollBehaviorY = previousBodyOverscroll;
     };
-  }, []);
+  }, [activeTab, expenseSection]);
 
   // Cloud backup sync indicator active states
   const [isRestoring, setIsRestoring] = useState(false);
@@ -4925,7 +4932,7 @@ _${businessInfo.name}_`;
   }
 
   return (
-    <div className="min-h-screen md:h-screen md:overflow-hidden bg-[#121214] text-white font-sans flex flex-col md:flex-row" id="terminal-layout">
+    <div className={`min-h-screen md:h-screen md:overflow-hidden bg-[#121214] text-white font-sans flex flex-col md:flex-row ${activeTab === "expenses" && expenseSection === "home" ? "h-[100dvh] overflow-hidden overscroll-none bg-[#040508]" : ""}`} id="terminal-layout">
       
       {/* -------------------- SIDE NAVIGATION RAIL -------------------- */}
       <aside className="hidden md:flex md:w-64 md:h-screen md:sticky md:top-0 bg-[#1E1E24] border-r border-[#2A2A32] p-5 flex flex-col justify-between shrink-0 shadow-xl z-30" id="sidebar">
@@ -5109,7 +5116,7 @@ _${businessInfo.name}_`;
       <main className="flex-1 min-w-0 bg-[#070b13] flex flex-col md:h-screen md:overflow-hidden pb-20 md:pb-0" id="viewport-workspace">
         
         {/* TOP STATUS BAR */}
-        <header className="bg-[#0a101f]/90 backdrop-blur border-b border-slate-800/80 px-4 py-3 md:px-6 md:py-4 flex items-center justify-between gap-2 z-40 sticky top-0 animate-fadeIn" id="top-navbar">
+        <header className={`border-b border-slate-800/80 px-4 py-3 md:px-6 md:py-4 flex items-center justify-between gap-2 z-40 sticky top-0 animate-fadeIn ${activeTab === "expenses" ? "bg-[#040508] backdrop-blur-none md:bg-[#0a101f]/90 md:backdrop-blur" : "bg-[#0a101f]/90 backdrop-blur"}`} id="top-navbar">
           
           <div id="active-tab-title-display" className="min-w-0">
             <div className="flex items-center gap-1.5 md:gap-2">
@@ -7757,7 +7764,7 @@ _${businessInfo.name}_`;
               );
 
               return (
-              <div className={`relative isolate overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#040508] shadow-[0_24px_80px_rgba(0,0,0,0.42)] animate-fade-in ${expenseSection === "home" ? "h-[calc(100svh-170px)] min-h-0 p-2 sm:h-auto sm:min-h-0 sm:space-y-5 sm:p-5 lg:p-6" : "space-y-5 p-3 sm:p-5 lg:p-6"}`} id="view-expenses-outer-container">
+              <div className={`relative isolate overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#040508] shadow-[0_24px_80px_rgba(0,0,0,0.42)] animate-fade-in ${expenseSection === "home" ? "h-[calc(100dvh-140px)] min-h-0 p-2 sm:h-auto sm:min-h-0 sm:space-y-5 sm:p-5 lg:p-6" : "space-y-5 p-3 sm:p-5 lg:p-6"}`} id="view-expenses-outer-container">
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-80" style={{ backgroundImage: "radial-gradient(ellipse at 12% 5%, rgba(255,255,255,0.035), transparent 42%), radial-gradient(ellipse at 90% 90%, rgba(255,255,255,0.025), transparent 40%)" }} />
                 <div className={`relative z-10 ${expenseSection === "home" ? "h-full min-h-0 sm:space-y-5" : "space-y-5"}`}>
                 {expenseSection === "home" ? (
