@@ -484,3 +484,31 @@ html:not(.light) #root #view-expenses-outer-container section[aria-label="Expens
     }
   }
 }
+
+/* Dashboard and Ledger: use the shared safe-area glass navbar as the ONLY
+   mobile page title. Hide the legacy in-content sticky title strips so the
+   same page name is never rendered twice. */
+@media (max-width: 640px) {
+  #viewport-workspace:has(#dashboard-sticky-mobile-header) > #top-navbar,
+  #root:has(#ledger-sticky-mobile-header) #top-navbar {
+    display: flex !important;
+    visibility: visible !important;
+  }
+
+  #dashboard-sticky-mobile-header,
+  #ledger-sticky-mobile-header {
+    display: none !important;
+  }
+
+  #scrollable-content-area:has(#dashboard-sticky-mobile-header),
+  #scrollable-content-area:has(#ledger-sticky-mobile-header) {
+    padding-top: 12px !important;
+    scroll-padding-top: 12px !important;
+  }
+
+  /* Dashboard's hero title is redundant on phones; its filter and content
+     remain visible below the single shared navbar. */
+  #premium-dashboard-panel #dashboard-header-block {
+    display: none !important;
+  }
+}
