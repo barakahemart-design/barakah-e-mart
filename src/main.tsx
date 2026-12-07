@@ -4,6 +4,7 @@ import App from './App.tsx';
 import './index.css';
 import './mobile-polish.css';
 import './liquid-glass.css';
+import './expenses-mobile-scroll.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
