@@ -7762,7 +7762,7 @@ _${businessInfo.name}_`;
                 <div className="relative z-10 space-y-5">
                 {expenseSection === "home" ? (
                   <section
-                    className="relative isolate min-h-0 overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#040508] shadow-[0_24px_80px_rgba(0,0,0,0.42)]"
+                    className="relative isolate flex min-h-[calc(100svh-230px)] flex-col overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#040508] shadow-[0_24px_80px_rgba(0,0,0,0.42)] sm:min-h-[calc(100svh-210px)] lg:min-h-[calc(100svh-190px)]"
                     aria-label="Expenses workspaces"
                   >
                     <div
@@ -7775,8 +7775,8 @@ _${businessInfo.name}_`;
                     <div aria-hidden="true" className="pointer-events-none absolute -top-28 right-[-5rem] h-72 w-72 rounded-full bg-white/[0.035] blur-3xl" />
                     <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-[-4rem] h-80 w-80 rounded-full bg-white/[0.025] blur-3xl" />
 
-                    <div className="relative z-10 flex min-h-0 flex-col justify-start px-3 py-4 sm:px-8 sm:py-8 lg:px-12 lg:py-10">
-                      <div className="mb-4 flex flex-col gap-2 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="relative z-10 flex flex-1 flex-col px-3 py-4 sm:px-8 sm:py-7 lg:px-10 lg:py-8">
+                      <div className="mb-4 flex flex-col gap-2 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
                         <div className="max-w-2xl">
                           <div className="mb-2 hidden items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.045] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-white/75 shadow-inner shadow-white/[0.025] backdrop-blur-xl sm:inline-flex">
                             <span className="h-1.5 w-1.5 rounded-full bg-white/75" />
@@ -7805,7 +7805,7 @@ _${businessInfo.name}_`;
                               key={item.id}
                               type="button"
                               onClick={() => setExpenseSection(item.id as any)}
-                              className="group relative flex min-h-[116px] flex-col overflow-hidden rounded-xl border border-white/[0.09] bg-[#0f121d]/85 p-2.5 text-left shadow-[0_8px_22px_rgba(0,0,0,0.22)] transition-all duration-200 hover:border-white/[0.20] hover:bg-[#151925]/95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:min-h-[180px] sm:rounded-2xl sm:p-5 lg:p-6"
+                              className="group relative flex min-h-[132px] flex-col overflow-hidden rounded-xl border border-white/[0.09] bg-[#0f121d]/85 p-2.5 text-left shadow-[0_8px_22px_rgba(0,0,0,0.22)] transition-all duration-200 hover:border-white/[0.20] hover:bg-[#151925]/95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:min-h-[190px] sm:rounded-2xl sm:p-5 lg:min-h-[205px] lg:p-6"
                             >
                               <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/[0.035] opacity-0 blur-3xl transition-opacity duration-300 group-hover:opacity-100" />
                               <div className="relative flex w-full items-start justify-between">
@@ -7826,11 +7826,11 @@ _${businessInfo.name}_`;
                         })}
                       </div>
                       <section
-                        className="relative mt-4 overflow-hidden rounded-2xl border border-white/[0.10] bg-[#101116] p-3 sm:mt-8 sm:rounded-[26px] sm:p-6 lg:p-7"
+                        className="relative mt-4 flex flex-1 flex-col overflow-hidden rounded-2xl border border-white/[0.10] bg-[#101116] p-3 sm:mt-6 sm:rounded-[26px] sm:p-5 lg:p-6"
                         aria-label="This month expenses breakdown"
                       >
-                        <div className="relative z-10">
-                          <div className="mb-3 flex items-center justify-between gap-2 sm:mb-6">
+                        <div className="relative z-10 flex flex-1 flex-col">
+                          <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">
                             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.07] text-white/90 sm:h-10 sm:w-10 sm:rounded-xl">
                                 <BarChart3 className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -7863,7 +7863,7 @@ _${businessInfo.name}_`;
                             </div>
                           </div>
 
-                          <div className="mt-4 grid grid-cols-1 gap-4 border-t border-white/[0.08] pt-3 sm:mt-6 sm:grid-cols-[0.85fr_1.5fr] sm:gap-6 sm:pt-5">
+                          <div className="mt-4 grid flex-1 grid-cols-1 content-start gap-4 border-t border-white/[0.08] pt-3 sm:mt-5 sm:grid-cols-[0.85fr_1.5fr] sm:gap-6 sm:pt-4">
                             <div className="min-w-0">
                               <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-slate-500 sm:text-[9px]">Highest Monthly Spend</p>
                               {categoryTotals.length > 0 ? (
@@ -7912,7 +7912,7 @@ _${businessInfo.name}_`;
                           </div>
                         </div>
                       </section>
-                      <p className="mt-7 text-center text-[9px] font-medium tracking-wide text-slate-500">
+                      <p className="mt-auto pt-4 text-center text-[9px] font-medium tracking-wide text-slate-500">
                         Select a workspace to continue · Your saved expense data remains unchanged
                       </p>
                     </div>
