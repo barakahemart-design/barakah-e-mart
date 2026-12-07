@@ -7757,12 +7757,12 @@ _${businessInfo.name}_`;
               );
 
               return (
-              <div className="relative isolate space-y-5 overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#040508] p-3 shadow-[0_24px_80px_rgba(0,0,0,0.42)] animate-fade-in sm:p-5 lg:p-6" id="view-expenses-outer-container">
+              <div className={`relative isolate overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#040508] shadow-[0_24px_80px_rgba(0,0,0,0.42)] animate-fade-in ${expenseSection === "home" ? "h-[calc(100svh-170px)] min-h-0 p-2 sm:h-auto sm:min-h-0 sm:space-y-5 sm:p-5 lg:p-6" : "space-y-5 p-3 sm:p-5 lg:p-6"}`} id="view-expenses-outer-container">
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-80" style={{ backgroundImage: "radial-gradient(ellipse at 12% 5%, rgba(255,255,255,0.035), transparent 42%), radial-gradient(ellipse at 90% 90%, rgba(255,255,255,0.025), transparent 40%)" }} />
-                <div className="relative z-10 space-y-5">
+                <div className={`relative z-10 ${expenseSection === "home" ? "h-full min-h-0 sm:space-y-5" : "space-y-5"}`}>
                 {expenseSection === "home" ? (
                   <section
-                    className="relative isolate flex min-h-[calc(100svh-155px)] flex-col overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#040508] shadow-[0_24px_80px_rgba(0,0,0,0.42)] sm:min-h-[calc(100svh-210px)] lg:min-h-[calc(100svh-190px)]"
+                    className="relative isolate flex h-full min-h-0 flex-col overflow-hidden rounded-[22px] border border-white/[0.08] bg-[#040508] shadow-[0_18px_55px_rgba(0,0,0,0.38)] sm:h-auto sm:min-h-[calc(100svh-210px)] sm:rounded-[28px] lg:min-h-[calc(100svh-190px)]"
                     aria-label="Expenses workspaces"
                   >
                     <div
@@ -7775,15 +7775,15 @@ _${businessInfo.name}_`;
                     <div aria-hidden="true" className="pointer-events-none absolute -top-28 right-[-5rem] h-72 w-72 rounded-full bg-white/[0.035] blur-3xl" />
                     <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-[-4rem] h-80 w-80 rounded-full bg-white/[0.025] blur-3xl" />
 
-                    <div className="relative z-10 flex flex-1 flex-col px-4 py-5 sm:px-8 sm:py-7 lg:px-10 lg:py-8">
-                      <div className="mb-4 flex flex-col gap-2 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
+                    <div className="relative z-10 flex min-h-0 flex-1 flex-col px-2.5 py-2.5 sm:px-8 sm:py-7 lg:px-10 lg:py-8">
+                      <div className="mb-3 flex shrink-0 flex-col gap-1 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
                         <div className="max-w-2xl">
                           <div className="mb-2 hidden items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.045] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.2em] text-white/75 shadow-inner shadow-white/[0.025] backdrop-blur-xl sm:inline-flex">
                             <span className="h-1.5 w-1.5 rounded-full bg-white/75" />
                             Finance Workspace
                           </div>
-                          <h2 className="text-xl font-black tracking-tight text-white sm:text-3xl lg:text-[2.6rem]">Expenses Management</h2>
-                          <p className="mt-1 max-w-xl text-[10px] leading-4 text-slate-400 sm:mt-3 sm:text-sm sm:leading-6">
+                          <h2 className="text-lg font-black tracking-tight text-white sm:text-3xl lg:text-[2.6rem]">Expenses Management</h2>
+                          <p className="mt-0.5 max-w-xl text-[9px] leading-3 text-slate-400 sm:mt-3 sm:text-sm sm:leading-6">
                             Manage business expenses in one place. Choose a workspace below to get started.
                           </p>
                         </div>
@@ -7793,7 +7793,7 @@ _${businessInfo.name}_`;
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:gap-5">
+                      <div className="grid shrink-0 grid-cols-3 gap-2 sm:gap-4 lg:gap-5">
                         {[
                           { id: "add", label: "Add Expenses", description: "Record a new business expense with date, category and details.", detail: "Create expense", Icon: PlusCircle },
                           { id: "history", label: "Expenses History", description: "Review saved expenses, filter records and manage entries.", detail: "View records", Icon: History },
@@ -7805,20 +7805,20 @@ _${businessInfo.name}_`;
                               key={item.id}
                               type="button"
                               onClick={() => setExpenseSection(item.id as any)}
-                              className="group relative flex min-h-[184px] flex-col overflow-hidden rounded-2xl border border-white/[0.10] bg-gradient-to-b from-[#151925] to-[#0c0f17] p-3 text-left shadow-[0_10px_28px_rgba(0,0,0,0.30)] transition-all duration-200 hover:border-white/[0.20] hover:bg-[#151925]/95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:min-h-[190px] sm:rounded-2xl sm:p-5 lg:min-h-[205px] lg:p-6"
+                              className="group relative flex h-[116px] min-h-0 flex-col overflow-hidden rounded-xl border border-white/[0.10] bg-gradient-to-b from-[#151925] to-[#0c0f17] p-2.5 text-left shadow-[0_8px_20px_rgba(0,0,0,0.28)] transition-all duration-200 hover:border-white/[0.20] hover:bg-[#151925]/95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:h-auto sm:min-h-[190px] sm:rounded-2xl sm:p-5 lg:min-h-[205px] lg:p-6"
                             >
                               <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/[0.035] opacity-0 blur-3xl transition-opacity duration-300 group-hover:opacity-100" />
                               <div className="relative flex w-full items-start justify-between">
-                                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/[0.12] bg-white/[0.075] text-white/95 shadow-inner shadow-white/[0.025] sm:h-11 sm:w-11 sm:rounded-xl">
+                                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.075] text-white/95 shadow-inner shadow-white/[0.025] sm:h-11 sm:w-11 sm:rounded-xl">
                                   <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                                 </span>
                                 <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/[0.10] bg-white/[0.04] text-xs text-white/65 transition-all group-hover:translate-x-1 group-hover:border-white/20 group-hover:text-white sm:h-8 sm:w-8 sm:text-xs">
                                   <span aria-hidden="true">↗</span>
                                 </span>
                               </div>
-                              <span className="relative mt-4 block text-xs font-extrabold leading-snug tracking-tight text-white sm:mt-6 sm:text-base lg:text-lg">{item.label}</span>
+                              <span className="relative mt-2 block text-[10px] font-extrabold leading-tight tracking-tight text-white sm:mt-6 sm:text-base lg:text-lg">{item.label}</span>
                               <span className="relative mt-1 hidden max-w-xs text-[11px] leading-5 text-slate-400 sm:block sm:text-xs">{item.description}</span>
-                              <span className="relative mt-auto flex items-center gap-1 pt-3 text-[9px] font-bold leading-tight tracking-wide text-white/80 sm:gap-2 sm:pt-4 sm:text-[10px]">
+                              <span className="relative mt-auto flex items-center gap-1 pt-1.5 text-[8px] font-bold leading-tight tracking-wide text-white/80 sm:gap-2 sm:pt-4 sm:text-[10px]">
                                 {item.detail}<span aria-hidden="true">→</span>
                               </span>
                             </button>
@@ -7826,11 +7826,11 @@ _${businessInfo.name}_`;
                         })}
                       </div>
                       <section
-                        className="relative mt-6 flex flex-1 flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-[#101116] p-4 shadow-[0_14px_36px_rgba(0,0,0,0.22)] sm:mt-6 sm:rounded-[26px] sm:p-5 lg:p-6"
+                        className="relative mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/[0.12] bg-[#101116] p-3 shadow-[0_12px_28px_rgba(0,0,0,0.22)] sm:mt-6 sm:rounded-[26px] sm:p-5 lg:p-6"
                         aria-label="This month expenses breakdown"
                       >
-                        <div className="relative z-10 flex flex-1 flex-col">
-                          <div className="mb-3 flex items-center justify-between gap-2 sm:mb-4">
+                        <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden">
+                          <div className="mb-2 flex shrink-0 items-center justify-between gap-2 sm:mb-4">
                             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.08] text-white/90 sm:h-10 sm:w-10 sm:rounded-xl">
                                 <BarChart3 className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -7845,7 +7845,7 @@ _${businessInfo.name}_`;
                             </span>
                           </div>
 
-                          <div className="grid grid-cols-3 gap-2 sm:gap-4">
+                          <div className="grid shrink-0 grid-cols-3 gap-2 sm:gap-4">
                             <div className="min-w-0">
                               <p className="text-[9px] font-bold uppercase leading-tight tracking-wide text-slate-400 sm:text-[9px] sm:tracking-[0.15em]">Total Expenses</p>
                               <p className="mt-1 break-words text-base font-black tracking-tight text-white sm:mt-2 sm:text-2xl">{money(monthTotal)}</p>
@@ -7863,7 +7863,7 @@ _${businessInfo.name}_`;
                             </div>
                           </div>
 
-                          <div className="mt-4 grid flex-1 grid-cols-1 content-start gap-4 border-t border-white/[0.08] pt-3 sm:mt-5 sm:grid-cols-[0.85fr_1.5fr] sm:gap-6 sm:pt-4">
+                          <div className="mt-2 grid min-h-0 flex-1 grid-cols-1 content-start gap-2 overflow-hidden border-t border-white/[0.08] pt-2 sm:mt-5 sm:grid-cols-[0.85fr_1.5fr] sm:gap-6 sm:pt-4">
                             <div className="min-w-0">
                               <p className="text-[8px] font-bold uppercase tracking-[0.16em] text-slate-500 sm:text-[9px]">Highest Monthly Spend</p>
                               {categoryTotals.length > 0 ? (
@@ -7889,8 +7889,8 @@ _${businessInfo.name}_`;
                                 <span className="text-[9px] font-semibold text-slate-500">{categoryTotals.length} {categoryTotals.length === 1 ? "category" : "categories"}</span>
                               </div>
                               {categoryTotals.length > 0 ? (
-                                <div className="space-y-3 sm:space-y-4">
-                                  {categoryTotals.map((item, index) => {
+                                <div className="space-y-2 sm:space-y-4">
+                                  {categoryTotals.slice(0, 3).map((item, index) => {
                                     const share = Math.round((item.total / Math.max(1, monthTotal)) * 100);
                                     return (
                                       <div key={item.category} className="space-y-1.5">
@@ -7912,7 +7912,7 @@ _${businessInfo.name}_`;
                           </div>
                         </div>
                       </section>
-                      <p className="mt-auto pt-4 text-center text-[9px] font-medium tracking-wide text-slate-500">
+                      <p className="mt-auto hidden pt-4 text-center text-[9px] font-medium tracking-wide text-slate-500 sm:block">
                         Select a workspace to continue · Your saved expense data remains unchanged
                       </p>
                     </div>
