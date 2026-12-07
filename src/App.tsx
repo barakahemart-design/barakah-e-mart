@@ -2901,6 +2901,7 @@ export default function App() {
       if (activeUser && !activeUser.isGuest) {
         // deletePurchase resolves the canonical record by its stored id and
         // also removes the matching physical Firestore document id.
+        await deletePurchase(matchingPur.id);
       }
       setPurchases(prev => prev.filter(p => String(p.id) !== String(matchingPur.id)));
       if (nextProduct) setProducts(prev => prev.map(p => p.id === nextProduct.id ? nextProduct : p));
