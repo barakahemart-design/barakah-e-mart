@@ -7911,21 +7911,49 @@ _${businessInfo.name}_`;
               <div className="animate-fade-in w-full min-w-0 space-y-4 sm:space-y-6" id="view-expenses-outer-container">
                 {expenseSection === "home" ? (
                   <div className="space-y-5 sm:space-y-6">
-                    <header className="flex flex-col gap-4 rounded-[26px] border border-white/10 bg-[#0d1119] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-7">
-                      <div className="min-w-0">
-                        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.045] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">
-                          <span className="h-1.5 w-1.5 rounded-full bg-white" /> Finance workspace
+                    <header className="rounded-[26px] border border-white/10 bg-[#0d1119] p-3 sm:p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.045] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-300 backdrop-blur-xl">
+                            <span className="h-1.5 w-1.5 rounded-full bg-white" /> Finance workspace
+                          </div>
+                          <h2 className="text-2xl font-black tracking-tight text-white sm:text-3xl">Expenses</h2>
+                          <p className="mt-0.5 text-[10px] leading-4 text-slate-400 sm:text-xs">A clear view of business spending, expense records and categories.</p>
                         </div>
-                        <h2 className="text-2xl font-black tracking-tight text-white sm:text-3xl">Expenses</h2>
-                        <p className="mt-1.5 max-w-xl text-xs leading-5 text-slate-400 sm:text-sm">A clear view of business spending, expense records and categories.</p>
-                      </div>
-                      <div className="flex items-center gap-2 self-start rounded-xl border border-white/10 bg-black/20 px-3.5 py-2.5 sm:self-auto">
-                        <Calendar className="h-4 w-4 text-slate-400" />
-                        <div>
-                          <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Current month</p>
-                          <p className="mt-0.5 text-xs font-bold text-white">{format(new Date(), "MMMM yyyy")}</p>
+                        <div className="flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-2.5 py-2 backdrop-blur-xl">
+                          <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                          <div>
+                            <p className="text-[8px] font-bold uppercase tracking-wider text-slate-500">Current month</p>
+                            <p className="mt-0.5 text-[10px] font-bold text-white">{format(new Date(), "MMMM yyyy")}</p>
+                          </div>
                         </div>
                       </div>
+                      <div className="mt-3 grid grid-cols-6 gap-1.5 sm:gap-2" aria-label="Monthly expense overview">
+                        {monthlyExpenseTotals.map(item => (
+                          <button
+                            key={item.monthIndex}
+                            type="button"
+                            onClick={() => {
+                              const monthNumber = String(item.monthIndex + 1).padStart(2, "0");
+                              const startDate = `${expenseOverviewYear}-${monthNumber}-01T00:00`;
+                              const endDay = String(new Date(expenseOverviewYear, item.monthIndex + 1, 0).getDate()).padStart(2, "0");
+                              const endDate = `${expenseOverviewYear}-${monthNumber}-${endDay}T23:59`;
+                              setExpenseCustomStart(startDate);
+                              setExpenseCustomEnd(endDate);
+                              localStorage.setItem(getDbKey("barakah_expense_custom_start"), startDate);
+                              localStorage.setItem(getDbKey("barakah_expense_custom_end"), endDate);
+                              setExpenseDateFilter("custom");
+                              setExpenseSection("history");
+                            }}
+                            aria-label={`View ${item.monthName} ${expenseOverviewYear} expenses: ${money(item.total)}`}
+                            className={`flex h-[42px] min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-lg border px-0.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.10)] backdrop-blur-xl transition-all duration-200 ${item.monthIndex === new Date().getMonth() ? "border-white/35 bg-white/[0.13]" : "border-white/10 bg-white/[0.045] hover:border-white/25 hover:bg-white/[0.09]"}`}
+                          >
+                            <span className="w-full truncate text-[8px] font-bold leading-3 text-slate-200 sm:text-[10px]">{item.monthName}</span>
+                            <span className="w-full truncate text-[7px] font-extrabold leading-3 tabular-nums text-white/90 sm:text-[9px]">{money(item.total)}</span>
+                          </button>
+                        ))}
+                      </div>
+                      <div className="mt-1.5 text-right text-[8px] font-semibold text-slate-500 sm:text-[9px]">Year total · {money(yearExpensesTotal)}</div>
                     </header>
 
                     <section aria-label="Expense actions" className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
@@ -7954,41 +7982,7 @@ _${businessInfo.name}_`;
                       })}
                     </section>
 
-                    <section aria-label="Monthly expense overview" className="overflow-hidden rounded-[26px] border border-white/10 bg-[#0d1119]">
-                      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] p-4 sm:p-5">
-                        <div className="min-w-0">
-                          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Monthly overview</p>
-                          <h3 className="mt-1 text-base font-extrabold tracking-tight text-white sm:text-lg">Monthly expenses · {new Date().getFullYear()}</h3>
-                        </div>
-                        <span className="shrink-0 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2 text-[9px] font-bold text-slate-300 sm:px-3 sm:text-[10px]">Year total · {money(yearExpensesTotal)}</span>
-                      </div>
 
-                      <div className="grid grid-cols-6 gap-2 p-3 sm:gap-3 sm:p-4">
-                        {monthlyExpenseTotals.map(item => (
-                          <button
-                            key={item.monthIndex}
-                            type="button"
-                            onClick={() => {
-                              const monthNumber = String(item.monthIndex + 1).padStart(2, "0");
-                              const startDate = `${expenseOverviewYear}-${monthNumber}-01T00:00`;
-                              const endDay = String(new Date(expenseOverviewYear, item.monthIndex + 1, 0).getDate()).padStart(2, "0");
-                              const endDate = `${expenseOverviewYear}-${monthNumber}-${endDay}T23:59`;
-                              setExpenseCustomStart(startDate);
-                              setExpenseCustomEnd(endDate);
-                              localStorage.setItem(getDbKey("barakah_expense_custom_start"), startDate);
-                              localStorage.setItem(getDbKey("barakah_expense_custom_end"), endDate);
-                              setExpenseDateFilter("custom");
-                              setExpenseSection("history");
-                            }}
-                            aria-label={`View ${item.monthName} ${expenseOverviewYear} expenses: ${money(item.total)}`}
-                            className={`flex h-[68px] min-w-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border px-1.5 text-center transition-colors sm:h-[76px] sm:rounded-2xl sm:px-2 ${item.monthIndex === new Date().getMonth() ? "border-white/30 bg-white/[0.10]" : "border-white/10 bg-[#111722] hover:border-white/25 hover:bg-white/[0.07]"}`}
-                          >
-                            <span className="w-full truncate text-[8px] font-bold leading-3 text-slate-300 sm:text-[10px] sm:leading-4">{item.monthName}</span>
-                            <span className="w-full truncate text-[8px] font-extrabold leading-3 tabular-nums text-white sm:text-[10px] sm:leading-4">{money(item.total)}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </section>
                   </div>
                 ) : (
                   <div className="space-y-4 sm:space-y-5">
