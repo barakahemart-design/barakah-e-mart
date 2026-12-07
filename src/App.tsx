@@ -3820,14 +3820,43 @@ export default function App() {
   // Combine standard default list alongside any category names extracted from already saved records
   // Normalize persisted expense data before building the Expenses workspace.
   // Older/offline cache entries can be malformed; the screen must never crash on them.
-  const safeExpenseCategories = Array.isArray(expenseCategories) ? expenseCategories : [];
-  const safeExpenses = Array.isArray(expenses) ? expenses : [];
-  const safeDeliveryExpenseRecords = Array.isArray(deliveryExpenseRecords) ? deliveryExpenseRecords : [];
+  // Normalize both the collection and every row before rendering. Older device
+  // caches can contain nulls, primitives, or partially-shaped records; merely
+  // checking Array.isArray is not enough because a single bad row can crash
+  // the entire Expenses route during its first render.
+  const safeExpenseCategories = Array.isArray(expenseCategories)
+    ? Array.from(new Set(expenseCategories
+        .filter((category: any) => typeof category === "string")
+        .map((category: string) => category.trim())
+        .filter(Boolean)))
+    : [];
+  const safeExpenses: Expense[] = (Array.isArray(expenses) ? expenses : [])
+    .filter((expense: any) => expense && typeof expense === "object" && !Array.isArray(expense))
+    .map((expense: any) => ({
+      ...expense,
+      id: String(expense.id ?? ""),
+      category: typeof expense.category === "string" && expense.category.trim() ? expense.category.trim() : "Others",
+      amount: Number(expense.amount) || 0,
+      description: typeof expense.description === "string" ? expense.description : "",
+      date: typeof expense.date === "string" ? expense.date : ""
+    }));
+  const safeDeliveryExpenseRecords = (Array.isArray(deliveryExpenseRecords) ? deliveryExpenseRecords : [])
+    .filter((expense: any) => expense && typeof expense === "object" && !Array.isArray(expense))
+    .map((expense: any) => ({
+      ...expense,
+      id: String(expense.id ?? ""),
+      category: typeof expense.category === "string" && expense.category.trim() ? expense.category.trim() : "Delivery Staff Expense",
+      amount: Number(expense.amount) || 0,
+      reason: typeof expense.reason === "string" ? expense.reason : "",
+      date: typeof expense.date === "string" ? expense.date : "",
+      recorded_at: typeof expense.recorded_at === "string" ? expense.recorded_at : "",
+      created_at: typeof expense.created_at === "string" ? expense.created_at : ""
+    }));
   const allCategories = Array.from(new Set([
     ...safeExpenseCategories,
-    ...safeExpenses.map(e => e?.category).filter(Boolean),
-    ...safeDeliveryExpenseRecords.map((e: any) => e?.category).filter(Boolean)
-  ]));
+    ...safeExpenses.map(expense => expense.category),
+    ...safeDeliveryExpenseRecords.map((expense: any) => expense.category)
+  ].filter((category): category is string => typeof category === "string" && !!category.trim())));
 
   const getExpenseMonthKey = (dateStr: string) => {
     const match = String(dateStr || "").match(/^(\d{4})-(\d{2})/);
