@@ -49,6 +49,7 @@ import {
   Menu,
   MoreHorizontal,
   ReceiptText,
+  Receipt,
   LayoutDashboard,
   Sun,
   Moon,
