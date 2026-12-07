@@ -1,29 +1,32 @@
-/* Expenses mobile vertical scrolling.
-   Keep the existing layout and workspace cards intact; restore touch scrolling
-   only on the Expenses page when its content exceeds the phone viewport. */
+/* Mobile Expenses workspace: one reliable vertical scroll container.
+   The app shell already reserves space for the sticky top bar and fixed bottom nav.
+   Let the flex layout calculate the remaining height instead of guessing from 100dvh. */
 @media (max-width: 767px) {
   #scrollable-content-area:has(#view-expenses-outer-container) {
     display: block !important;
-    flex: 1 1 auto !important;
+    flex: 1 1 0% !important;
     min-height: 0 !important;
-    height: auto !important;
-    max-height: calc(100dvh - 112px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-    overflow-y: auto !important;
+    height: 0 !important;
+    max-height: none !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
     overflow-x: hidden !important;
+    overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
     overscroll-behavior-y: contain !important;
     touch-action: pan-y !important;
-    padding-bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+    padding: 8px 8px calc(20px + env(safe-area-inset-bottom)) !important;
     scrollbar-width: thin;
   }
 
-  #scrollable-content-area:has(#view-expenses-outer-container) #view-expenses-outer-container {
+  #scrollable-content-area:has(#view-expenses-outer-container) #view-expenses-outer-container,
+  #scrollable-content-area:has(#view-expenses-outer-container) #view-expenses-outer-container > * {
     min-height: max-content !important;
+    height: auto !important;
     overflow: visible !important;
   }
 
-  #scrollable-content-area:has(#view-expenses-outer-container) #view-expenses-outer-container > .relative.z-10 {
-    min-height: max-content !important;
-    overflow: visible !important;
+  #scrollable-content-area:has(#view-expenses-outer-container) #view-expenses-outer-container {
+    width: 100% !important;
   }
 }
