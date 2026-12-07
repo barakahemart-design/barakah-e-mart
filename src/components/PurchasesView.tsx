@@ -52,12 +52,61 @@ export function PurchasesView({
   const [editDate, setEditDate] = useState("");
   const [editNote, setEditNote] = useState("");
   const [deletePurchaseId, setDeletePurchaseId] = useState<string | null>(null);
+  const [historyDateFilter, setHistoryDateFilter] = useState<"all" | "today" | "yesterday" | "weekly" | "monthly" | "yearly" | "custom">("all");
+  const localDateKey = (dateValue: Date) => {
+    const year = dateValue.getFullYear();
+    const month = String(dateValue.getMonth() + 1).padStart(2, "0");
+    const day = String(dateValue.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+  const [historyCustomStart, setHistoryCustomStart] = useState(() => localDateKey(new Date()));
+  const [historyCustomEnd, setHistoryCustomEnd] = useState(() => localDateKey(new Date()));
+  const [purchaseSummaryYear, setPurchaseSummaryYear] = useState(() => String(new Date().getFullYear()));
 
   const suppliers = useMemo(() => contacts.filter(c => c.type === "supplier"), [contacts]);
   const selectedProduct = products.find(p => p.id === productId);
   const total = Math.max(0, (Number(quantity) || 0) * (Number(unitPrice) || 0));
   const filteredProducts = products.filter(p => (p.name || "").toLowerCase().includes(productSearch.toLowerCase()) || String(p.sku || "").toLowerCase().includes(productSearch.toLowerCase()));
   const filteredSuppliers = suppliers.filter(s => (s.name || "").toLowerCase().includes(supplierSearch.toLowerCase()) || String(s.phone || "").includes(supplierSearch));
+  const purchaseYears = Array.from(new Set(purchases.map(p => String(p.date || "").slice(0, 4)).filter(year => /^\d{4}$/.test(year)))).sort((a, b) => b.localeCompare(a));
+  const supplierPurchaseSummary = (() => {
+    const totals = new Map<string, { name: string; amount: number; count: number }>();
+    purchases.filter(p => String(p.date || "").slice(0, 4) === purchaseSummaryYear).forEach(p => {
+      const key = p.supplierId || "walk-in-supplier";
+      const supplier = suppliers.find(s => s.id === key);
+      const row = totals.get(key) || { name: supplier?.name || p.supplierName || "Walk-in Supplier", amount: 0, count: 0 };
+      row.name = supplier?.name || p.supplierName || row.name;
+      row.amount += Number(p.totalAmount || 0);
+      row.count += 1;
+      totals.set(key, row);
+    });
+    return Array.from(totals.entries()).sort((a, b) => b[1].amount - a[1].amount);
+  })();
+  const yearPurchaseTotal = supplierPurchaseSummary.reduce((sum, [, row]) => sum + row.amount, 0);
+  const historyPresets = [
+    { id: "all", label: "All" }, { id: "today", label: "Today" },
+    { id: "yesterday", label: "Yesterday" }, { id: "weekly", label: "7 Days" },
+    { id: "monthly", label: "This Month" }, { id: "yearly", label: "This Year" },
+    { id: "custom", label: "Custom" }
+  ] as const;
+  const visiblePurchases = purchases.filter(p => {
+    if (historyDateFilter === "all") return true;
+    const key = String(p.date || "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+    const today = localDateKey(new Date());
+    if (historyDateFilter === "today") return key === today;
+    if (historyDateFilter === "yesterday") {
+      const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+      return key === localDateKey(yesterday);
+    }
+    if (historyDateFilter === "weekly") {
+      const start = new Date(); start.setDate(start.getDate() - 6);
+      return key >= localDateKey(start) && key <= today;
+    }
+    if (historyDateFilter === "monthly") return key.slice(0, 7) === today.slice(0, 7);
+    if (historyDateFilter === "yearly") return key.slice(0, 4) === today.slice(0, 4);
+    return key >= historyCustomStart && key <= historyCustomEnd;
+  });
   const supplierDue = (id: string) => purchases.filter(p => p.supplierId === id).reduce((sum, p) => sum + Math.max(0, Number(p.dueAmount ?? (Number(p.totalAmount || 0) - Number(p.cashPaid || 0)))), 0);
   const supplierName = (id: string, fallback?: string) => suppliers.find(s => s.id === id)?.name || fallback || (id === "walk-in-supplier" ? "Walk-in Supplier" : "Supplier record unavailable");
   const productName = (id: string, fallback?: string) => products.find(p => p.id === id)?.name || fallback || "Deleted Product";
@@ -135,6 +184,18 @@ export function PurchasesView({
             </button>
           ))}
         </div>
+        <section className={cardClass + " space-y-3"} id="annual-supplier-purchase-breakdown">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><h3 className="text-sm font-bold text-white">Supplier-wise Purchase Breakdown</h3><p className="mt-1 text-[10px] text-white/45">Selected full year · Total value of cash and credit purchases</p></div>
+            <select aria-label="Purchase summary year" value={purchaseSummaryYear} onChange={e => setPurchaseSummaryYear(e.target.value)} className="rounded-xl border border-white/10 bg-[#090b12] px-3 py-2 text-xs text-white outline-none">
+              {Array.from(new Set([String(new Date().getFullYear()), ...purchaseYears])).sort((a,b)=>b.localeCompare(a)).map(year => <option key={year} value={year}>{year}</option>)}
+            </select>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-black/20 p-3"><span className="text-[10px] uppercase tracking-wider text-white/45">Total purchases in {purchaseSummaryYear}</span><strong className="mt-1 block font-mono text-xl text-white">{currencySymbol} {yearPurchaseTotal.toLocaleString()}</strong></div>
+          <div className="space-y-2">
+            {supplierPurchaseSummary.length ? supplierPurchaseSummary.map(([id, row]) => <div key={id} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5"><div className="min-w-0"><p className="truncate text-xs font-semibold text-white">{row.name}</p><p className="mt-0.5 text-[10px] text-white/40">{row.count} purchase record{row.count === 1 ? "" : "s"}</p></div><strong className="shrink-0 font-mono text-xs text-white">{currencySymbol} {row.amount.toLocaleString()}</strong></div>) : <p className="rounded-xl border border-dashed border-white/10 p-4 text-center text-xs text-white/45">No purchases found for {purchaseSummaryYear}.</p>}
+          </div>
+        </section>
       )}
 
       {section !== "home" && (
@@ -151,12 +212,32 @@ export function PurchasesView({
         <form onSubmit={submitPurchase} className={cardClass + " space-y-4"} id="purchase-entry-form">
           <div className="flex items-center gap-2 border-b border-white/10 pb-3"><ShoppingBag className="h-4 w-4 text-white/75" /><h3 className="text-sm font-bold text-white">Purchase Details</h3></div>
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-white/70">1. Select Product</label>
-            <input className={fieldClass} value={productSearch} onChange={e => setProductSearch(e.target.value)} placeholder="Search product name or SKU..." />
-            <select className={fieldClass} value={productId} onChange={e => { const id=e.target.value; setProductId(id); const p=products.find(x=>x.id===id); setUnitPrice(p ? String(p.buyPrice || 0) : ""); }} required>
-              <option value="">Select a product</option>
-              {filteredProducts.map(p => <option key={p.id} value={p.id}>{p.name} · Stock: {p.stock} {p.unit || ""}</option>)}
-            </select>
+            <label className="text-xs font-semibold text-white/70">1. Search Product</label>
+            <input
+              className={fieldClass}
+              value={productSearch}
+              onChange={e => { setProductSearch(e.target.value); setProductId(""); }}
+              placeholder="পণ্যের নামের প্রথম অক্ষর লিখুন..."
+              autoComplete="off"
+              required
+              aria-label="Search product"
+            />
+            {productSearch.trim() && !productId && (
+              <div className="max-h-64 overflow-y-auto rounded-xl border border-white/12 bg-[#090b12] shadow-xl">
+                {filteredProducts.length > 0 ? filteredProducts.map(p => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => { setProductId(p.id); setProductSearch(p.name); setUnitPrice(String(p.buyPrice || 0)); }}
+                    className="flex w-full items-center justify-between gap-3 border-b border-white/[0.07] px-3.5 py-3 text-left text-xs text-white transition hover:bg-white/[0.09] last:border-b-0"
+                  >
+                    <span className="min-w-0"><strong className="block truncate">{p.name}</strong><span className="mt-1 block text-[10px] text-white/45">SKU: {p.sku || "—"}</span></span>
+                    <span className="shrink-0 text-right text-[10px] text-white/55">Stock: {p.stock} {p.unit || ""}</span>
+                  </button>
+                )) : <p className="p-4 text-center text-xs text-white/45">No matching products found.</p>}
+              </div>
+            )}
+            {selectedProduct && <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2.5"><span className="min-w-0 truncate text-xs font-semibold text-white">{selectedProduct.name}</span><button type="button" onClick={() => { setProductId(""); setProductSearch(""); setUnitPrice(""); }} className="shrink-0 rounded-lg border border-white/10 px-2.5 py-1 text-[10px] text-white/70">Change</button></div>}
             {selectedProduct && <p className="text-[11px] text-white/50">Current stock: {selectedProduct.stock} {selectedProduct.unit || ""}</p>}
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -223,12 +304,18 @@ export function PurchasesView({
 
       {section === "history" && (
         <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] shadow-xl backdrop-blur-2xl">
-          <div className="flex items-center justify-between border-b border-white/10 p-4"><h3 className="text-sm font-bold text-white">Purchase History</h3><span className="text-[10px] text-white/50">{purchases.length} records</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 p-4"><h3 className="text-sm font-bold text-white">Purchase History</h3><span className="text-[10px] text-white/50">{visiblePurchases.length} of {purchases.length} records</span></div>
+          <div className="space-y-3 border-b border-white/10 bg-[#0b0f19] p-3" id="purchase-history-date-filter">
+            <div className="flex flex-wrap gap-1.5">
+              {historyPresets.map(preset => <button key={preset.id} type="button" onClick={() => setHistoryDateFilter(preset.id)} className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${historyDateFilter === preset.id ? "border-white/30 bg-white text-[#111] shadow-md" : "border-transparent text-white/55 hover:bg-white/[0.07] hover:text-white"}`}>{preset.label}</button>)}
+            </div>
+            {historyDateFilter === "custom" && <div className="flex flex-wrap items-center gap-2"><input aria-label="Purchase history start date" type="date" value={historyCustomStart} onChange={e => setHistoryCustomStart(e.target.value)} className="rounded-lg border border-white/10 bg-[#090b12] px-2 py-2 text-xs text-white outline-none"/><span className="text-xs text-white/40">to</span><input aria-label="Purchase history end date" type="date" value={historyCustomEnd} onChange={e => setHistoryCustomEnd(e.target.value)} className="rounded-lg border border-white/10 bg-[#090b12] px-2 py-2 text-xs text-white outline-none"/></div>}
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] text-left text-xs text-white/75">
               <thead className="bg-black/25 text-[10px] uppercase tracking-wider text-white/45"><tr><th className="p-3">Date / Invoice</th><th className="p-3">Product</th><th className="p-3">Supplier</th><th className="p-3 text-right">Qty</th><th className="p-3 text-right">Total</th><th className="p-3 text-right">Payment / Due</th><th className="p-3 text-center">Actions</th></tr></thead>
               <tbody className="divide-y divide-white/[0.07]">
-                {purchases.length===0 ? <tr><td colSpan={7} className="p-10 text-center text-white/40">No purchase history found.</td></tr> : purchases.map(p=>{
+                {visiblePurchases.length===0 ? <tr><td colSpan={7} className="p-10 text-center text-white/40">No purchase history found for this date filter.</td></tr> : visiblePurchases.map(p=>{
                   const due=Number(p.dueAmount ?? (Number(p.totalAmount||0)-Number(p.cashPaid||0)));
                   return <tr key={p.id} className="hover:bg-white/[0.035]">
                     <td className="p-3"><span className="block text-white">{p.date || "—"}</span><span className="mt-1 block text-[10px] text-white/40">{p.invoiceNo || "—"}</span></td>
