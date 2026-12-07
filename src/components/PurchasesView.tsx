@@ -166,6 +166,7 @@ export function PurchasesView({
   return (
     <div className="space-y-5 animate-fadeIn font-sans" id="purchases-premium-module">
       {section === "home" && (
+        <>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" id="purchase-main-actions">
           {[
             { id: "add-purchase" as const, title: "Add Purchase", subtitle: "Record products, cost and payment", Icon: PlusCircle },
@@ -196,6 +197,7 @@ export function PurchasesView({
             {supplierPurchaseSummary.length ? supplierPurchaseSummary.map(([id, row]) => <div key={id} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5"><div className="min-w-0"><p className="truncate text-xs font-semibold text-white">{row.name}</p><p className="mt-0.5 text-[10px] text-white/40">{row.count} purchase record{row.count === 1 ? "" : "s"}</p></div><strong className="shrink-0 font-mono text-xs text-white">{currencySymbol} {row.amount.toLocaleString()}</strong></div>) : <p className="rounded-xl border border-dashed border-white/10 p-4 text-center text-xs text-white/45">No purchases found for {purchaseSummaryYear}.</p>}
           </div>
         </section>
+        </>
       )}
 
       {section !== "home" && (
