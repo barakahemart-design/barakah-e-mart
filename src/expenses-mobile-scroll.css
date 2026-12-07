@@ -30,7 +30,7 @@
     -webkit-overflow-scrolling: touch !important;
     overscroll-behavior-y: auto !important;
     touch-action: pan-y !important;
-    padding: 8px 8px calc(82px + env(safe-area-inset-bottom)) !important;
+    padding: 8px 8px calc(20px + env(safe-area-inset-bottom)) !important;
     scrollbar-width: thin;
   }
 
