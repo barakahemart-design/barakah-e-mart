@@ -2784,6 +2784,33 @@ export default function App() {
     triggerNotification(`Displaying account transaction details of invoice: ${invoiceNo}`, "info");
   };
 
+  const handleReviewDuplicateInvoice = (transactionId: string) => {
+    if (currentPanel !== "admin") {
+      triggerNotification("Only administrators can review or delete duplicate invoices.", "error");
+      return;
+    }
+    const target = transactions.find(item => String(item.id) === String(transactionId));
+    if (!target) {
+      triggerNotification("This invoice record is no longer available. Refresh Accounting Issues and try again.", "error");
+      return;
+    }
+    const invoiceKey = String(target.invoiceNo || target.invoice_no || "").trim().toLowerCase();
+    const duplicateCount = transactions.filter(item =>
+      String(item.invoiceNo || item.invoice_no || "").trim().toLowerCase() === invoiceKey
+    ).length;
+    if (!invoiceKey || duplicateCount < 2) {
+      triggerNotification("This invoice is no longer a duplicate. Accounting Review will refresh automatically.", "info");
+      return;
+    }
+    setLedgerSearch(String(target.invoiceNo || target.invoice_no || ""));
+    setLedgerStatusFilter("all");
+    setEditingTx(target);
+    setDeleteTxId(target.id);
+    setActiveTab("ledger");
+    triggerNotification("Duplicate invoice selected. Review the invoice, then confirm deletion in the ledger panel.", "info");
+  };
+
+
   const handleAddPurchase = (pur: any) => {
     const cleanEmail = (activeUser?.email || "barakahemart@gmail.com").trim().toLowerCase();
     const prodObj = products.find(p => p.id === pur.productId);
@@ -4492,6 +4519,59 @@ _${businessInfo.name}_`;
       date: expense.date || String(expense.recorded_at || expense.created_at || "").slice(0, 10) || expense.dashboard_date
     })), [deliveryExpenseRecords]);
 
+  const paidSalaryExpenses = useMemo(() => {
+    const salaryRows = staffList.flatMap(staff =>
+      (Array.isArray(staff.salaryPayments) ? staff.salaryPayments : [])
+        .filter(payment => payment?.status === "paid" && Number(payment.amount) > 0 && payment.paymentDate)
+        .map(payment => ({
+          id: `salary_payment_${staff.id}_${payment.id}`,
+          category: "Salary",
+          amount: Number(payment.amount) || 0,
+          description: `Salary payment - ${staff.name}`,
+          date: String(payment.paymentDate).slice(0, 10)
+        }))
+    );
+    const manualSalaryRows = expenses.filter(expense =>
+      /salary|payroll/i.test(String(expense.category || ""))
+    );
+    const normalizeDay = (value: any) => {
+      const raw = String(value || "");
+      const parsed = new Date(raw);
+      return Number.isNaN(parsed.getTime()) ? raw.slice(0, 10) : parsed.toISOString().slice(0, 10);
+    };
+    const salaryByDay = new Map<string, typeof salaryRows>();
+    salaryRows.forEach(row => {
+      const day = normalizeDay(row.date);
+      salaryByDay.set(day, [...(salaryByDay.get(day) || []), row]);
+    });
+    const manualByDay = new Map<string, Expense[]>();
+    manualSalaryRows.forEach(row => {
+      const day = normalizeDay(row.date);
+      manualByDay.set(day, [...(manualByDay.get(day) || []), row]);
+    });
+
+    const result: Array<{ id: string; category: string; amount: number; description: string; date: string }> = [];
+    salaryByDay.forEach((daySalaryRows, day) => {
+      const manualRows = manualByDay.get(day) || [];
+      const salaryTotal = daySalaryRows.reduce((sum, row) => sum + row.amount, 0);
+      const manualTotal = manualRows.reduce((sum, row) => sum + (Number(row.amount) || 0), 0);
+      // Manual Salary expenses are the canonical record when present. Add only
+      // a positive unpaid-to-ledger difference, never the full payroll twice.
+      const unrecordedAmount = Math.max(0, Math.round((salaryTotal - manualTotal) * 100) / 100);
+      if (unrecordedAmount > 0.009) {
+        result.push({
+          id: `salary_reconciliation_${day}`,
+          category: "Salary",
+          amount: unrecordedAmount,
+          description: "Paid staff salary not yet recorded in Expenses",
+          date: day
+        });
+      }
+    });
+    return result;
+  }, [staffList, expenses]);
+
+
   const dashboardMetrics = useMemo(() => {
     const filteredDashboardTx = transactions.filter(t => checkDateInFilter(t.date));
     const allDashboardExpenses = [...expenses, ...paidDeliveryExpenses];
@@ -5275,12 +5355,16 @@ _${businessInfo.name}_`;
             <ReportsView
               products={products}
               transactions={transactions}
-              // Only Paid delivery-staff expenses enter profit reports, using their original expense date.
-              expenses={[...expenses, ...paidDeliveryExpenses]}
+              expenses={expenses}
+              additionalExpenses={[...paidDeliveryExpenses, ...paidSalaryExpenses]}
               purchases={purchases}
               contacts={contacts}
+              staffList={staffList}
               businessInfo={businessInfo}
               currencySymbol={businessInfo?.currencySymbol || "৳"}
+              onNavigateToInvoice={handleNavigateToInvoice}
+              onReviewDuplicateInvoice={handleReviewDuplicateInvoice}
+              onDeleteProblemProduct={handleDeleteProduct}
             />
           )}
 
