@@ -4443,8 +4443,9 @@ _${businessInfo.name}_`;
       category: expense.category || "Delivery Staff Expense",
       amount: Number(expense.amount) || 0,
       description: expense.reason || expense.description || "Delivery staff expense",
-      // An Admin edit in Expenses History overrides the Dashboard date; otherwise retain paid-date accounting.
-      date: expense.dashboard_date || expense.payment_date || expense.paid_at || expense.reviewed_at || expense.date
+      // Staff expense is accounted on its original submission date, even when Admin pays it later.
+      // Payment timestamps remain audit-only and must never move the expense into another month.
+      date: expense.date || String(expense.recorded_at || expense.created_at || "").slice(0, 10) || expense.dashboard_date
     })), [deliveryExpenseRecords]);
 
   const dashboardMetrics = useMemo(() => {
@@ -5230,7 +5231,8 @@ _${businessInfo.name}_`;
             <ReportsView
               products={products}
               transactions={transactions}
-              expenses={expenses}
+              // Only Paid delivery-staff expenses enter profit reports, using their original expense date.
+              expenses={[...expenses, ...paidDeliveryExpenses]}
               purchases={purchases}
               contacts={contacts}
               businessInfo={businessInfo}
