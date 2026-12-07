@@ -3586,7 +3586,7 @@ export default function App() {
   // dedicated Dashboard button; normal vertical scrolling remains enabled.
   useEffect(() => {
     let startX = 0;
-    let startY = 0;
+    let lastY = 0;
     let validStart = false;
     const previousOverscroll = document.documentElement.style.overscrollBehaviorY;
     const previousBodyOverscroll = document.body.style.overscrollBehaviorY;
@@ -3609,16 +3609,21 @@ export default function App() {
     const handleTouchStart = (event: TouchEvent) => {
       if (event.touches.length !== 1) { validStart = false; return; }
       startX = event.touches[0].clientX;
-      startY = event.touches[0].clientY;
+      lastY = event.touches[0].clientY;
       validStart = true;
     };
     const handleTouchMove = (event: TouchEvent) => {
       if (!validStart || event.touches.length !== 1) return;
       const touch = event.touches[0];
-      const deltaY = touch.clientY - startY;
+      // Compare each movement with the previous touch point, not the original
+      // touchstart. This lets a user reverse direction immediately without a
+      // dead zone or a sudden catch-up jump.
+      const deltaY = touch.clientY - lastY;
       const deltaX = Math.abs(touch.clientX - startX);
-      // Expenses Home must use the browser's native vertical scrolling.
-      // Only suppress downward movement at the top of a page to prevent pull-to-refresh.
+      lastY = touch.clientY;
+
+      // Preserve the pull-to-refresh guard only while the gesture is moving
+      // downward at the very top; upward content scrolling remains native.
       if (deltaY > 0 && deltaX < 90 && !canScrollUpFromTarget(event.target)) {
         event.preventDefault();
       }
