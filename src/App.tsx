@@ -4969,7 +4969,7 @@ _${businessInfo.name}_`;
   }
 
   return (
-    <div className={`min-h-screen md:h-screen md:overflow-hidden bg-[#121214] text-white font-sans flex flex-col md:flex-row ${activeTab === "expenses" && expenseSection === "home" ? "h-[100dvh] overflow-hidden overscroll-none bg-[#040508]" : ""}`} id="terminal-layout">
+    <div className={`min-h-screen md:h-screen md:overflow-hidden bg-[#121214] text-white font-sans flex flex-col md:flex-row ${activeTab === "expenses" && expenseSection === "home" ? "h-[100dvh] min-h-0 overflow-hidden overscroll-none bg-[#040508]" : ""}`} id="terminal-layout">
       
       {/* -------------------- SIDE NAVIGATION RAIL -------------------- */}
       <aside className="hidden md:flex md:w-64 md:h-screen md:sticky md:top-0 bg-[#1E1E24] border-r border-[#2A2A32] p-5 flex flex-col justify-between shrink-0 shadow-xl z-30" id="sidebar">
@@ -5150,7 +5150,7 @@ _${businessInfo.name}_`;
       </aside>
 
       {/* -------------------- MAIN WORKSPACE VIEWPORT -------------------- */}
-      <main className={`flex-1 min-w-0 bg-[#070b13] flex flex-col ${activeTab === "expenses" && expenseSection === "home" ? "h-[100dvh] min-h-0 overflow-hidden pb-16" : "pb-20"} md:h-screen md:overflow-hidden md:pb-0`} id="viewport-workspace">
+      <main className={`flex-1 min-w-0 bg-[#070b13] flex flex-col ${activeTab === "expenses" && expenseSection === "home" ? "min-h-0 overflow-hidden pb-16" : "pb-20"} md:h-screen md:overflow-hidden md:pb-0`} id="viewport-workspace">
         
         {/* TOP STATUS BAR */}
         <header className={`border-b border-slate-800/80 px-4 py-3 md:px-6 md:py-4 flex items-center justify-between gap-2 z-40 sticky top-0 animate-fadeIn ${activeTab === "expenses" ? "bg-[#040508] backdrop-blur-none md:bg-[#0a101f]/90 md:backdrop-blur" : "bg-[#0a101f]/90 backdrop-blur"}`} id="top-navbar">
@@ -5194,7 +5194,7 @@ _${businessInfo.name}_`;
         </header>
 
         {/* -------------------- MAIN SCROLLABLE VIEWPORT CONTENT -------------------- */}
-        <div className={`flex-1 min-h-0 space-y-6 ${activeTab === "expenses" && expenseSection === "home" ? "flex items-stretch overflow-hidden p-2 sm:p-3" : "p-6 overflow-y-auto"}`} id="scrollable-content-area">
+        <div className={`flex-1 min-h-0 space-y-6 ${activeTab === "expenses" && expenseSection === "home" ? "flex flex-col items-stretch overflow-y-auto overflow-x-hidden p-2 sm:p-3" : "p-6 overflow-y-auto"}`} id="scrollable-content-area">
 
           {/* DYNAMIC SUCCESS POPUP ANIMATION OVERLAY */}
           {successTriggerMsg && (
