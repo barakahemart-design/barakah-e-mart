@@ -3818,10 +3818,15 @@ export default function App() {
   };
 
   // Combine standard default list alongside any category names extracted from already saved records
+  // Normalize persisted expense data before building the Expenses workspace.
+  // Older/offline cache entries can be malformed; the screen must never crash on them.
+  const safeExpenseCategories = Array.isArray(expenseCategories) ? expenseCategories : [];
+  const safeExpenses = Array.isArray(expenses) ? expenses : [];
+  const safeDeliveryExpenseRecords = Array.isArray(deliveryExpenseRecords) ? deliveryExpenseRecords : [];
   const allCategories = Array.from(new Set([
-    ...expenseCategories,
-    ...expenses.map(e => e.category).filter(Boolean),
-    ...deliveryExpenseRecords.map((e: any) => e.category).filter(Boolean)
+    ...safeExpenseCategories,
+    ...safeExpenses.map(e => e?.category).filter(Boolean),
+    ...safeDeliveryExpenseRecords.map((e: any) => e?.category).filter(Boolean)
   ]));
 
   const getExpenseMonthKey = (dateStr: string) => {
@@ -7697,7 +7702,7 @@ _${businessInfo.name}_`;
               ----------------------------------------------------------------- */}
           {activeTab === "expenses" && (() => {
             const monthKey = getExpenseMonthKey(new Date().toISOString().slice(0, 10));
-            const monthExpenses = expenses.filter(e => getExpenseMonthKey(e.date) === monthKey);
+            const monthExpenses = safeExpenses.filter(e => getExpenseMonthKey(e?.date) === monthKey);
             const monthTotal = monthExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
             const categoryTotals = allCategories.map(category => ({
               category,
@@ -7705,13 +7710,13 @@ _${businessInfo.name}_`;
               count: monthExpenses.filter(e => e.category === category).length
             })).filter(item => item.total > 0).sort((a, b) => b.total - a.total);
             const maxCategoryTotal = Math.max(1, ...categoryTotals.map(item => item.total));
-            const selectedPeriodExpenses = expenses.filter(e => checkExpenseDateInFilter(e.date));
+            const selectedPeriodExpenses = safeExpenses.filter(e => checkExpenseDateInFilter(e?.date));
             const selectedPeriodTotal = selectedPeriodExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
             const selectedPeriodCategoryTotals = allCategories.map(category => ({
               category,
               total: selectedPeriodExpenses.filter(e => e.category === category).reduce((sum, e) => sum + (Number(e.amount) || 0), 0)
             })).filter(item => item.total > 0).sort((a, b) => b.total - a.total);
-            const deliveryHistoryExpenses: Expense[] = deliveryExpenseRecords.map((expense: any) => ({
+            const deliveryHistoryExpenses: Expense[] = safeDeliveryExpenseRecords.map((expense: any) => ({
               id: `delivery_staff_expense_${expense.id}`,
               source: "delivery",
               sourceId: String(expense.id),
@@ -7723,7 +7728,7 @@ _${businessInfo.name}_`;
               driverName: expense.driver_name || "",
               paymentStatus: expense.payment_status === "paid" ? "paid" : "unpaid"
             }));
-            const historyRecords = [...expenses, ...deliveryHistoryExpenses];
+            const historyRecords = [...safeExpenses, ...deliveryHistoryExpenses];
             const sortedHistory = historyRecords
               .filter(e => (expenseFilterCategory === "All" || e.category === expenseFilterCategory) && checkExpenseDateInFilter(e.source === "delivery" ? String(e.recordedAt || e.date) : e.date, e.source === "delivery"))
               .slice()
@@ -8064,7 +8069,7 @@ _${businessInfo.name}_`;
                               <>
                                 <div className="min-w-0 flex-1">
                                   <p className="truncate text-xs font-bold text-slate-200">{cat}</p>
-                                  <p className="mt-1 text-[10px] text-slate-500">{expenses.filter(e=>e.category===cat).length.toLocaleString()} records · {money(expenses.filter(e=>e.category===cat).reduce((sum,e)=>sum+(Number(e.amount)||0),0))} total</p>
+                                  <p className="mt-1 text-[10px] text-slate-500">{safeExpenses.filter(e=>e?.category===cat).length.toLocaleString()} records · {money(safeExpenses.filter(e=>e?.category===cat).reduce((sum,e)=>sum+(Number(e.amount)||0),0))} total</p>
                                 </div>
                                 <div className="flex gap-2">
                                   <button type="button" onClick={() => {setCategoryToManage(cat);setNewCategoryName(cat);}} className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.045] px-3 py-2 text-[10px] font-bold text-slate-200"><Edit3 className="h-3 w-3" /> Edit</button>
