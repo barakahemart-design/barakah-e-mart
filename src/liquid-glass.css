@@ -404,3 +404,34 @@ html:not(.light) #root #view-expenses-outer-container section[aria-label="Expens
     touch-action: pan-y !important;
   }
 }
+
+
+/* iPhone edge-to-edge top safe area: keep the app canvas behind the status bar.
+   The previous body safe-area padding exposed a separate strip above the app,
+   while the blurred sticky navbar began below it. Move that inset into the
+   navbar itself and make the top surface solid so the status-bar region has
+   no detached blur band. */
+@supports (padding-top: env(safe-area-inset-top)) {
+  @media (max-width: 640px) {
+    html, body {
+      min-height: 100dvh !important;
+    }
+    body {
+      padding-top: 0 !important;
+    }
+    #root {
+      min-height: 100dvh !important;
+    }
+    #root #top-navbar {
+      box-sizing: border-box !important;
+      padding-top: calc(11px + env(safe-area-inset-top)) !important;
+      min-height: calc(52px + env(safe-area-inset-top)) !important;
+      background: #050608 !important;
+      background-image: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      box-shadow: none !important;
+      border-top: 0 !important;
+    }
+  }
+}
