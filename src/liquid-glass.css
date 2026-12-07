@@ -406,11 +406,10 @@ html:not(.light) #root #view-expenses-outer-container section[aria-label="Expens
 }
 
 
-/* iPhone edge-to-edge top safe area: keep the app canvas behind the status bar.
-   The previous body safe-area padding exposed a separate strip above the app,
-   while the blurred sticky navbar began below it. Move that inset into the
-   navbar itself and make the top surface solid so the status-bar region has
-   no detached blur band. */
+/* iPhone edge-to-edge safe area and shared page-header layout.
+   Keep the app canvas behind the status bar, but reserve the notch/status-bar
+   space INSIDE the sticky header so its title and controls start below it.
+   Do not flatten the header surface: it must retain the app-wide liquid glass. */
 @supports (padding-top: env(safe-area-inset-top)) {
   @media (max-width: 640px) {
     html, body {
@@ -422,16 +421,66 @@ html:not(.light) #root #view-expenses-outer-container section[aria-label="Expens
     #root {
       min-height: 100dvh !important;
     }
-    #root #top-navbar {
+
+    /* Dashboard and Ledger use their own dedicated sticky title bars. */
+    #root #top-navbar:not(:has(#dashboard-mobile-title)):not(:has(#ledger-sticky-mobile-header)) {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 70 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: calc(90px + env(safe-area-inset-top)) !important;
+      margin: 0 !important;
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px !important;
       box-sizing: border-box !important;
-      padding-top: calc(11px + env(safe-area-inset-top)) !important;
-      min-height: calc(52px + env(safe-area-inset-top)) !important;
-      background: #050608 !important;
-      background-image: none !important;
-      -webkit-backdrop-filter: none !important;
-      backdrop-filter: none !important;
-      box-shadow: none !important;
       border-top: 0 !important;
+    }
+
+    #root #top-navbar:not(:has(#dashboard-mobile-title)):not(:has(#ledger-sticky-mobile-header)) #active-tab-title-display {
+      display: flex !important;
+      flex: 0 1 auto !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      text-align: center !important;
+    }
+
+    #root #top-navbar:not(:has(#dashboard-mobile-title)):not(:has(#ledger-sticky-mobile-header)) #active-tab-title-display > div {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      gap: 7px !important;
+    }
+
+    #root #top-navbar:not(:has(#dashboard-mobile-title)):not(:has(#ledger-sticky-mobile-header)) #active-tab-title-display h1 {
+      display: block !important;
+      max-width: calc(100vw - 40px) !important;
+      margin: 0 !important;
+      font-size: 17px !important;
+      line-height: 22px !important;
+      text-align: center !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+
+    #root #top-navbar:not(:has(#dashboard-mobile-title)):not(:has(#ledger-sticky-mobile-header)) #top-navbar-actions {
+      display: flex !important;
+      flex: 0 0 auto !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-wrap: nowrap !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 auto !important;
     }
   }
 }
