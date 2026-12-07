@@ -491,67 +491,7 @@ export default function App() {
     try { sessionStorage.setItem("barakah_active_tab", activeTab); } catch (_) {}
   }, [activeTab]);
 
-  // Disable mobile pull-down-to-refresh. Refresh is available only from the
-  // dedicated Dashboard button; normal vertical scrolling remains enabled.
-  useEffect(() => {
-    let startX = 0;
-    let startY = 0;
-    let validStart = false;
-    const isExpensesHome = activeTab === "expenses" && expenseSection === "home";
-    const previousOverscroll = document.documentElement.style.overscrollBehaviorY;
-    const previousBodyOverscroll = document.body.style.overscrollBehaviorY;
-    document.documentElement.style.overscrollBehaviorY = "none";
-    document.body.style.overscrollBehaviorY = "none";
 
-    const canScrollUpFromTarget = (target: EventTarget | null) => {
-      let element = target instanceof HTMLElement ? target : null;
-      while (element && element !== document.body) {
-        const style = window.getComputedStyle(element);
-        const scrollableY = /(auto|scroll)/.test(style.overflowY) &&
-          element.scrollHeight > element.clientHeight;
-        if (scrollableY && element.scrollTop > 0) return true;
-        element = element.parentElement;
-      }
-      const scrollingElement = document.scrollingElement;
-      return !!scrollingElement && scrollingElement.scrollTop > 0;
-    };
-
-    const handleTouchStart = (event: TouchEvent) => {
-      if (event.touches.length !== 1) { validStart = false; return; }
-      startX = event.touches[0].clientX;
-      startY = event.touches[0].clientY;
-      validStart = true;
-    };
-    const handleTouchMove = (event: TouchEvent) => {
-      if (!validStart || event.touches.length !== 1) return;
-      const touch = event.touches[0];
-      const deltaY = touch.clientY - startY;
-      const deltaX = Math.abs(touch.clientX - startX);
-      // Expenses Home is a fixed, one-screen workspace: block both upward and
-      // downward page movement there, while leaving other screens scrollable.
-      if (isExpensesHome && deltaX < 90 && Math.abs(deltaY) > 2) {
-        event.preventDefault();
-        return;
-      }
-      if (deltaY > 0 && deltaX < 90 && !canScrollUpFromTarget(event.target)) {
-        event.preventDefault();
-      }
-    };
-    const handleTouchEnd = () => { validStart = false; };
-    const handleTouchCancel = () => { validStart = false; };
-    window.addEventListener("touchstart", handleTouchStart, { passive: true });
-    window.addEventListener("touchmove", handleTouchMove, { passive: false });
-    window.addEventListener("touchend", handleTouchEnd, { passive: true });
-    window.addEventListener("touchcancel", handleTouchCancel, { passive: true });
-    return () => {
-      window.removeEventListener("touchstart", handleTouchStart);
-      window.removeEventListener("touchmove", handleTouchMove);
-      window.removeEventListener("touchend", handleTouchEnd);
-      window.removeEventListener("touchcancel", handleTouchCancel);
-      document.documentElement.style.overscrollBehaviorY = previousOverscroll;
-      document.body.style.overscrollBehaviorY = previousBodyOverscroll;
-    };
-  }, [activeTab, expenseSection]);
 
   // Cloud backup sync indicator active states
   const [isRestoring, setIsRestoring] = useState(false);
@@ -3640,6 +3580,68 @@ export default function App() {
   const [expenseDesc, setExpenseDesc] = useState("");
   const [expenseCategory, setExpenseCategory] = useState("Others");
   const [expenseSection, setExpenseSection] = useState<"home" | "add" | "history" | "categories">("home");
+
+  // Disable mobile pull-down-to-refresh. Refresh is available only from the
+  // dedicated Dashboard button; normal vertical scrolling remains enabled.
+  useEffect(() => {
+    let startX = 0;
+    let startY = 0;
+    let validStart = false;
+    const isExpensesHome = activeTab === "expenses" && expenseSection === "home";
+    const previousOverscroll = document.documentElement.style.overscrollBehaviorY;
+    const previousBodyOverscroll = document.body.style.overscrollBehaviorY;
+    document.documentElement.style.overscrollBehaviorY = "none";
+    document.body.style.overscrollBehaviorY = "none";
+
+    const canScrollUpFromTarget = (target: EventTarget | null) => {
+      let element = target instanceof HTMLElement ? target : null;
+      while (element && element !== document.body) {
+        const style = window.getComputedStyle(element);
+        const scrollableY = /(auto|scroll)/.test(style.overflowY) &&
+          element.scrollHeight > element.clientHeight;
+        if (scrollableY && element.scrollTop > 0) return true;
+        element = element.parentElement;
+      }
+      const scrollingElement = document.scrollingElement;
+      return !!scrollingElement && scrollingElement.scrollTop > 0;
+    };
+
+    const handleTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) { validStart = false; return; }
+      startX = event.touches[0].clientX;
+      startY = event.touches[0].clientY;
+      validStart = true;
+    };
+    const handleTouchMove = (event: TouchEvent) => {
+      if (!validStart || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      const deltaY = touch.clientY - startY;
+      const deltaX = Math.abs(touch.clientX - startX);
+      // Expenses Home is a fixed, one-screen workspace: block both upward and
+      // downward page movement there, while leaving other screens scrollable.
+      if (isExpensesHome && deltaX < 90 && Math.abs(deltaY) > 2) {
+        event.preventDefault();
+        return;
+      }
+      if (deltaY > 0 && deltaX < 90 && !canScrollUpFromTarget(event.target)) {
+        event.preventDefault();
+      }
+    };
+    const handleTouchEnd = () => { validStart = false; };
+    const handleTouchCancel = () => { validStart = false; };
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: false });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", handleTouchCancel, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("touchend", handleTouchEnd);
+      window.removeEventListener("touchcancel", handleTouchCancel);
+      document.documentElement.style.overscrollBehaviorY = previousOverscroll;
+      document.body.style.overscrollBehaviorY = previousBodyOverscroll;
+    };
+  }, [activeTab, expenseSection]);
   
   
   useEffect(() => {
