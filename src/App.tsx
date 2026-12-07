@@ -2866,12 +2866,15 @@ export default function App() {
       triggerNotification("Security block: Only administrators are authorized to delete purchases! 🛑", "error");
       return;
     }
-    const matchingPur = purchases.find(p => p.id === id);
-    if (!matchingPur) return;
+    const matchingPur = purchases.find(p => String(p.id) === String(id));
+    if (!matchingPur) {
+      triggerNotification("Purchase record was not found. Refresh the Purchase History and try again.", "error");
+      return;
+    }
 
     const purchaseProduct = products.find(p => p.id === matchingPur.productId);
     const trackedLot = purchaseProduct?.costLots?.find((lot: any) =>
-      lot.id === id || lot.purchaseId === id
+      lot.id === matchingPur.id || lot.purchaseId === matchingPur.id
     );
     if (trackedLot) {
       const soldFromLot = Math.max(0, Number(trackedLot.receivedQuantity || 0) - Number(trackedLot.remainingQuantity || 0));
@@ -2882,27 +2885,36 @@ export default function App() {
     }
 
     const targetUid = firebaseAuth.currentUser?.uid || activeUser?.uid;
-    await deleteCloudDocument("purchases", id);
-    if (activeUser && !activeUser.isGuest) {
-      deletePurchase(id).catch(err => {});
-    }
-    setPurchases(purchases.filter(p => p.id !== id));
+    const hadTrackedLot = !!purchaseProduct?.costLots?.some((lot: any) => lot.id === matchingPur.id || lot.purchaseId === matchingPur.id);
+    const nextProduct = purchaseProduct
+      ? (hadTrackedLot
+          ? (removePurchaseCostLot(purchaseProduct, matchingPur.id) || purchaseProduct)
+          : { ...purchaseProduct, stock: Math.max(0, Number(purchaseProduct.stock || 0) - Number(matchingPur.quantity || 0)) })
+      : null;
 
-    const updatedProds = products.map(p => {
-      if (p.id !== matchingPur.productId) return p;
-      const hadTrackedLot = Array.isArray(p.costLots) && p.costLots.some((lot: any) => lot.id === id || lot.purchaseId === id);
-      const removedLotProduct = removePurchaseCostLot(p, id);
-      if (!removedLotProduct) return p;
-      const nextP = hadTrackedLot
-        ? removedLotProduct
-        : { ...removedLotProduct, stock: Math.max(0, Number(p.stock || 0) - Number(matchingPur.quantity || 0)) };
-      if (activeUser && !activeUser.isGuest && targetUid) {
-        saveProduct(targetUid, nextP).catch(err => {});
+    try {
+      // Correct stock first. If the purchase tombstone/delete fails, restore
+      // the original product document rather than leaving mismatched inventory.
+      if (nextProduct && activeUser && !activeUser.isGuest && targetUid) {
+        await saveProduct(targetUid, nextProduct);
       }
-      return nextP;
-    });
-    setProducts(updatedProds);
-    triggerNotification("Purchase record has been successfully deleted and inventory adjusted.", "success");
+      if (activeUser && !activeUser.isGuest) {
+        await deletePurchase(matchingPur.id);
+        if (matchingPur.firestoreId && String(matchingPur.firestoreId) !== String(matchingPur.id)) {
+          await deletePurchase(String(matchingPur.firestoreId));
+        }
+      }
+      setPurchases(prev => prev.filter(p => String(p.id) !== String(matchingPur.id)));
+      if (nextProduct) setProducts(prev => prev.map(p => p.id === nextProduct.id ? nextProduct : p));
+      triggerNotification("Purchase record deleted successfully. Stock, FIFO cost lots and supplier due have been recalculated.", "success");
+    } catch (error) {
+      console.error("Purchase deletion failed:", error);
+      if (purchaseProduct && activeUser && !activeUser.isGuest && targetUid) {
+        try { await saveProduct(targetUid, purchaseProduct); }
+        catch (restoreError) { console.error("Purchase stock rollback failed:", restoreError); }
+      }
+      triggerNotification("Purchase could not be deleted completely. The original purchase and stock have been kept; please retry.", "error");
+    }
   };
 
   const handleEditPurchase = (id: string, updatedFields: any) => {
@@ -6642,7 +6654,6 @@ _${businessInfo.name}_`;
                     { id: "creditor-entry", title: "Add Due & Paid", subtitle: "Record a new due, payment, or both", detail: "TRANSACTION ENTRY", icon: PlusCircle },
                     { id: "creditors", title: "Creditor Management", subtitle: "Manage people and business accounts", detail: "ACCOUNT DIRECTORY", icon: Users },
                     { id: "creditor-report", title: "Due Report", subtitle: "Review balances and payment history", detail: "REPORTS & INSIGHTS", icon: BarChart3 },
-                    { id: "product-due", title: "Product Due", subtitle: "Open the existing supplier due tracker", detail: "PROCUREMENT LEDGER", icon: Package }
                   ] as const).map((item, index) => {
                     const Icon = item.icon;
                     return (
