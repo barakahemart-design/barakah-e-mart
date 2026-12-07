@@ -3,7 +3,6 @@ import express, { Request, Response } from "express";
 import path from "path";
 import { createHash, createSign } from "crypto";
 import { createServer as createViteServer } from "vite";
-import { GoogleGenAI } from "@google/genai";
 import { initializeApp } from "firebase/app";
 import { cert, getApps as getAdminApps, initializeApp as initializeAdminApp } from "firebase-admin/app";
 import { getFirestore as getAdminFirestore, type Firestore as FirebaseAdminFirestore } from "firebase-admin/firestore";
@@ -287,26 +286,6 @@ async function deleteFirebaseAuthUser(uid: string): Promise<void> {
   if (!response.ok || deleteErrors.some((item: any) => String(item?.localId || "") === uid)) {
     throw new Error("Firebase could not delete this delivery login account. No staff records were removed.");
   }
-}
-
-let aiInstance: GoogleGenAI | null = null;
-
-function getGeminiClient(): GoogleGenAI {
-  if (!aiInstance) {
-    const key = process.env.GEMINI_API_KEY;
-    if (!key) {
-      throw new Error("GEMINI_API_KEY is not configured in your environment variables. Please open settings and save GEMINI_API_KEY.");
-    }
-    aiInstance = new GoogleGenAI({
-      apiKey: key,
-      httpOptions: {
-        headers: {
-          "User-Agent": "aistudio-build",
-        },
-      },
-    });
-  }
-  return aiInstance;
 }
 
 // Shared fallback generators when Gemini is unavailable or rate-limited
