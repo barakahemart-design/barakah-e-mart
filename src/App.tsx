@@ -5115,7 +5115,7 @@ _${businessInfo.name}_`;
       </aside>
 
       {/* -------------------- MAIN WORKSPACE VIEWPORT -------------------- */}
-      <main className="flex-1 min-w-0 bg-[#070b13] flex flex-col md:h-screen md:overflow-hidden pb-20 md:pb-0" id="viewport-workspace">
+      <main className={`flex-1 min-w-0 bg-[#070b13] flex flex-col ${activeTab === "expenses" && expenseSection === "home" ? "h-[100dvh] min-h-0 overflow-hidden pb-16" : "pb-20"} md:h-screen md:overflow-hidden md:pb-0`} id="viewport-workspace">
         
         {/* TOP STATUS BAR */}
         <header className={`border-b border-slate-800/80 px-4 py-3 md:px-6 md:py-4 flex items-center justify-between gap-2 z-40 sticky top-0 animate-fadeIn ${activeTab === "expenses" ? "bg-[#040508] backdrop-blur-none md:bg-[#0a101f]/90 md:backdrop-blur" : "bg-[#0a101f]/90 backdrop-blur"}`} id="top-navbar">
@@ -5159,7 +5159,7 @@ _${businessInfo.name}_`;
         </header>
 
         {/* -------------------- MAIN SCROLLABLE VIEWPORT CONTENT -------------------- */}
-        <div className={`flex-1 min-h-0 space-y-6 ${activeTab === "expenses" && expenseSection === "home" ? "flex items-center justify-center overflow-hidden p-3" : "p-6 overflow-y-auto"}`} id="scrollable-content-area">
+        <div className={`flex-1 min-h-0 space-y-6 ${activeTab === "expenses" && expenseSection === "home" ? "flex items-stretch overflow-hidden p-2 sm:p-3" : "p-6 overflow-y-auto"}`} id="scrollable-content-area">
 
           {/* DYNAMIC SUCCESS POPUP ANIMATION OVERLAY */}
           {successTriggerMsg && (
@@ -7802,7 +7802,7 @@ _${businessInfo.name}_`;
                         </div>
                       </div>
 
-                      <div className="grid shrink-0 grid-cols-3 gap-2 sm:gap-4 lg:gap-5">
+                      <div className="grid shrink-0 grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-4 lg:gap-5">
                         {[
                           { id: "add", label: "Add Expenses", description: "Record a new business expense with date, category and details.", detail: "Create expense", Icon: PlusCircle },
                           { id: "history", label: "Expenses History", description: "Review saved expenses, filter records and manage entries.", detail: "View records", Icon: History },
@@ -7814,10 +7814,10 @@ _${businessInfo.name}_`;
                               key={item.id}
                               type="button"
                               onClick={() => setExpenseSection(item.id as any)}
-                              className="group relative flex h-[116px] min-h-0 flex-col overflow-hidden rounded-xl border border-white/[0.10] bg-gradient-to-b from-[#151925] to-[#0c0f17] p-2.5 text-left shadow-[0_8px_20px_rgba(0,0,0,0.28)] transition-all duration-200 hover:border-white/[0.20] hover:bg-[#151925]/95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:h-auto sm:min-h-[190px] sm:rounded-2xl sm:p-5 lg:min-h-[205px] lg:p-6"
+                              className="group relative flex h-[68px] min-h-0 flex-row items-center justify-between gap-3 overflow-hidden rounded-xl border border-white/[0.10] bg-gradient-to-b from-[#151925] to-[#0c0f17] px-3 py-2 text-left shadow-[0_8px_20px_rgba(0,0,0,0.28)] transition-all duration-200 hover:border-white/[0.20] hover:bg-[#151925]/95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:h-auto sm:min-h-[190px] sm:flex-col sm:items-stretch sm:justify-start sm:rounded-2xl sm:p-5 lg:min-h-[205px] lg:p-6"
                             >
                               <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/[0.035] opacity-0 blur-3xl transition-opacity duration-300 group-hover:opacity-100" />
-                              <div className="relative flex w-full items-start justify-between">
+                              <div className="relative flex shrink-0 items-center justify-between sm:w-full sm:items-start">
                                 <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.075] text-white/95 shadow-inner shadow-white/[0.025] sm:h-11 sm:w-11 sm:rounded-xl">
                                   <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                                 </span>
@@ -7825,9 +7825,9 @@ _${businessInfo.name}_`;
                                   <span aria-hidden="true">↗</span>
                                 </span>
                               </div>
-                              <span className="relative mt-2 block text-[10px] font-extrabold leading-tight tracking-tight text-white sm:mt-6 sm:text-base lg:text-lg">{item.label}</span>
+                              <span className="relative mt-0 block min-w-0 flex-1 text-[11px] font-extrabold leading-tight tracking-tight text-white sm:mt-6 sm:flex-none sm:text-base lg:text-lg">{item.label}</span>
                               <span className="relative mt-1 hidden max-w-xs text-[11px] leading-5 text-slate-400 sm:block sm:text-xs">{item.description}</span>
-                              <span className="relative mt-auto flex items-center gap-1 pt-1.5 text-[8px] font-bold leading-tight tracking-wide text-white/80 sm:gap-2 sm:pt-4 sm:text-[10px]">
+                              <span className="relative mt-0 flex shrink-0 items-center gap-1 pt-0 text-[8px] font-bold leading-tight tracking-wide text-white/80 sm:mt-auto sm:gap-2 sm:pt-4 sm:text-[10px]">
                                 {item.detail}<span aria-hidden="true">→</span>
                               </span>
                             </button>
@@ -7835,7 +7835,7 @@ _${businessInfo.name}_`;
                         })}
                       </div>
                       <section
-                        className="relative mt-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-white/[0.12] bg-[#101116] p-3 shadow-[0_12px_28px_rgba(0,0,0,0.22)] sm:mt-6 sm:rounded-[26px] sm:p-5 lg:p-6"
+                        className="relative mt-2 flex min-h-[120px] flex-1 flex-col overflow-hidden rounded-xl border border-white/[0.12] bg-[#101116] p-3 shadow-[0_12px_28px_rgba(0,0,0,0.22)] sm:mt-6 sm:min-h-0 sm:rounded-[26px] sm:p-5 lg:p-6"
                         aria-label="This month expenses breakdown"
                       >
                         <div className="relative z-10 flex min-h-0 flex-col overflow-hidden">
