@@ -12,6 +12,7 @@
       "regions": ["sin1"]
     },
     "api/[...path].ts": {
+      "includeFiles": "dist/server.cjs",
       "regions": ["sin1"]
     }
   },
