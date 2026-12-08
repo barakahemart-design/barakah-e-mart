@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "tsx server.ts",
     "prebuild": "node scripts/generate-pwa-icons.cjs && node scripts/apply-safe-sync-recovery.cjs && node scripts/final-data-guards.cjs && node scripts/firestore-quota-guard.cjs && node scripts/final-stability-fixes.cjs",
-    "build": "vite build && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
+    "build": "vite build && node scripts/create-serverless-entry.cjs && esbuild .vercel-serverless.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
     "start": "node dist/server.cjs",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist server.js .vercel-serverless.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
